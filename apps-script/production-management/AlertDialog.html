@@ -1,0 +1,469 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    .masterContainer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .masterContainer::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Hide all modes until JavaScript selects one. */
+    .mainContainer {
+      display: none;
+      width: 100%;
+      min-width: 0;
+      min-height: 100%;
+      flex: 1;
+    }
+
+    .modeContainer {
+      width: 100%;
+      min-width: 0;
+      min-height: 90%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      justify-content: center;
+      align-items: center;
+      padding-bottom: 45px;
+    }
+
+    .modeContainer h3 {
+      margin: 0;
+      font-family: "Google Sans", sans-serif;
+      font-size: 24px;
+      font-weight: 400;
+      text-align: center;
+    }
+
+    .successIcon,
+    .errorIcon,
+    .reminderIcon {
+      width: 125px;
+      height: 125px;
+      flex-shrink: 0;
+    }
+
+    .successIcon svg,
+    .errorIcon svg,
+    .reminderIcon svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .spin {
+      width: 80px;
+      height: 80px;
+      border: 4px solid #ddd;
+      border-top: 4px solid #333;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    #loadingText::after {
+      content: "";
+      animation: dots 1.5s infinite;
+    }
+
+    @keyframes dots {
+      0% { content: ""; }
+      25% { content: "."; }
+      50% { content: ".."; }
+      75% { content: "..."; }
+      100% { content: ""; }
+    }
+
+    .successCircle {
+      fill: none;
+      stroke: #2E7D32;
+      stroke-width: 4;
+    }
+
+    .errorCircle {
+      fill: none;
+      stroke: #D32F2F;
+      stroke-width: 4;
+    }
+
+    .reminderCircle {
+      fill: none;
+      stroke: #F4A261;
+      stroke-width: 4;
+    }
+
+    .successCheck {
+      fill: none;
+      stroke: #2E7D32;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .errorCross {
+      fill: none;
+      stroke: #D32F2F;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .reminderExclamation {
+      fill: none;
+      stroke: #F4A261;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .reminderExclamationDot {
+      fill: #F4A261;
+    }
+
+    .messageContainer {
+      width: 100%;
+      min-width: 0;
+      padding: 0 25px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .messageContainer p {
+      width: 100%;
+      max-width: 450px;
+      min-width: 0;
+      margin: 0;
+
+      text-align: center;
+      font-family: "Google Sans", sans-serif;
+      font-size: 15px;
+      font-weight: 400;
+      color: #5F6368;
+
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+
+    .buttonContainer {
+      display: none;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 40px;
+    }
+
+    .buttonContainer button {
+      width: 110px;
+      height: 40px;
+      border-radius: 50px;
+      color: #407BDA;
+
+      font-family: "Google Sans", sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .buttonContainer button:hover {
+      background-color: #ECF2FC;
+    }
+
+    #leftButton {
+      position: absolute;
+      left: 15px;
+      bottom: 10px;
+    }
+
+    #rightButton {
+      position: absolute;
+      right: 15px;
+      bottom: 10px;
+    }
+
+  </style>
+</head>
+
+<body>
+  <div class="masterContainer">
+
+    <!-- LOADING UI -->
+    <div id="loadingUI" class="mainContainer">
+      <div class="modeContainer">
+        <div class="spin"></div>
+        <h3 id="loadingText">Loading</h3>
+        <div class="messageContainer">
+          <p id="loadingMessageContent"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUCCESS UI -->
+    <div id="successUI" class="mainContainer">
+      <div class="modeContainer">
+        <div class="successIcon">
+          <svg viewBox="0 0 100 100">
+            <circle class="successCircle" cx="50" cy="50" r="42"></circle>
+            <path class="successCheck" d="M30 52 L43 65 L70 37"></path>
+          </svg>
+        </div>
+        <h3 id="successText">Success</h3>
+        <div class="messageContainer">
+          <p id="successMessageContent"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ERROR UI -->
+    <div id="errorUI" class="mainContainer">
+      <div class="modeContainer">
+        <div class="errorIcon">
+          <svg viewBox="0 0 100 100">
+            <circle class="errorCircle" cx="50" cy="50" r="42"></circle>
+            <path class="errorCross" d="M30 30 L70 70 M70 30 L30 70"></path>
+          </svg>
+        </div>
+        <h3 id="errorText">Error</h3>
+        <div class="messageContainer">
+          <p id="errorMessageContent"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- REMINDER UI -->
+    <div id="reminderUI" class="mainContainer">
+      <div class="modeContainer">
+        <div class="reminderIcon">
+          <svg viewBox="0 0 100 100">
+            <circle class="reminderCircle" cx="50" cy="50" r="42"></circle>
+            <path class="reminderExclamation" d="M50 25 L50 60"></path>
+            <circle class="reminderExclamationDot" cx="50" cy="72" r="3"></circle>
+          </svg>
+        </div>
+        <h3 id="reminderText">Reminder</h3>
+        <div class="messageContainer">
+          <p id="reminderMessageContent"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPTIONAL BUTTONS -->
+    <div id="buttonIds" class="buttonContainer">
+      <button type="button" id="leftButton"></button>
+      <button type="button" id="rightButton"></button>
+    </div>
+
+  </div>
+
+  
+  
+  <script>
+    // PARAMETERS PASSED FROM GOOGLE APPS SCRIPT
+    const mode = <?!= JSON.stringify(mode) ?>;
+    const message = <?!= JSON.stringify(message) ?>;
+    const title = <?!= JSON.stringify(title) ?>;
+    const rButton = <?!= JSON.stringify(rButton) ?>;
+    const lButton = <?!= JSON.stringify(lButton) ?>;
+    const whichFunction = <?!= JSON.stringify(whichFunction) ?>;
+
+    // DISPLAY INITIAL UI WHEN THE DIALOG LOADS
+    window.onload = function () {
+      displayWhichUI();
+      displayButtons();
+    };
+
+    // DISPLAY THE INITIAL UI
+    function displayWhichUI() {
+      const validModes = [
+        "loadingUI",
+        "successUI",
+        "errorUI",
+        "reminderUI"
+      ];
+
+      // Hide all mode containers first.
+      document.querySelectorAll(".mainContainer").forEach(container => {
+        container.style.display = "none";
+      });
+
+      // Validate the initial mode.
+      if (!validModes.includes(mode)) {
+        console.error("Invalid UI mode:", mode);
+        return;
+      }
+
+      // Display the initial UI.
+      document.getElementById(mode).style.display = "flex";
+
+      // Set the message for the initial UI.
+      const messageElements = {
+        loadingUI: "loadingMessageContent",
+        successUI: "successMessageContent",
+        errorUI: "errorMessageContent",
+        reminderUI: "reminderMessageContent"
+      };
+
+      if (message !== null && message !== undefined && message !== "") {
+        document.getElementById(messageElements[mode]).textContent = message;
+      }
+
+      // Set the title for the initial UI.
+      const titleElements = {
+        loadingUI: "loadingText",
+        successUI: "successText",
+        errorUI: "errorText",
+        reminderUI: "reminderText"
+      };
+
+      const defaultTitles = {
+        loadingUI: "Loading",
+        successUI: "Success",
+        errorUI: "Error",
+        reminderUI: "Reminder"
+      };
+
+      document.getElementById(titleElements[mode]).textContent =
+        title !== null && title !== undefined && title !== ""
+          ? title
+          : defaultTitles[mode];
+
+      // ONLY run the Apps Script function if the initial mode is loadingUI.
+      if (mode === "loadingUI" && whichFunction!== undefined && whichFunction !== null && whichFunction !== "") {
+        google.script.run
+          .withSuccessHandler(function (result) {
+            displaySecondUI("successUI", result);
+          })
+          .withFailureHandler(function (error) {
+            displaySecondUI(
+              "errorUI",
+              error?.message || "An unexpected error occurred."
+            );
+          })
+          .runWhichFunction(whichFunction);
+      }
+    }
+
+    // DISPLAY THE SECOND UI AFTER THE LOADING UI'S SERVER FUNCTION FINISHES
+    function displaySecondUI(id, addMessage, addTitle) {
+      const allowedModes = [
+        "successUI",
+        "errorUI",
+        "reminderUI"
+      ];
+
+      // Only allow valid second UI modes.
+      if (!allowedModes.includes(id)) {
+        console.error("Invalid second UI mode:", id);
+        return;
+      }
+
+      // Hide all mode containers.
+      document.querySelectorAll(".mainContainer").forEach(container => {
+        container.style.display = "none";
+      });
+
+      const messageElements = {
+        successUI: "successMessageContent",
+        errorUI: "errorMessageContent",
+        reminderUI: "reminderMessageContent"
+      };
+
+      const titleElements = {
+        successUI: "successText",
+        errorUI: "errorText",
+        reminderUI: "reminderText"
+      };
+
+      const defaultTitles = {
+        successUI: "Success",
+        errorUI: "Error",
+        reminderUI: "Reminder"
+      };
+
+      // Update the second UI's message.
+      document.getElementById(messageElements[id]).textContent =
+        addMessage ?? "";
+
+      // Update the second UI's title.
+      document.getElementById(titleElements[id]).textContent =
+        addTitle !== null && addTitle !== undefined && addTitle !== ""
+          ? addTitle
+          : defaultTitles[id];
+
+      // Display the second UI.
+      document.getElementById(id).style.display = "flex";
+    }
+
+    // DISPLAY OPTIONAL BUTTONS
+    function displayButtons() {
+      const buttonContainer = document.getElementById("buttonIds");
+      const leftButton = document.getElementById("leftButton");
+      const rightButton = document.getElementById("rightButton");
+
+      const hasLeftButton =
+        lButton !== null && lButton !== undefined && lButton !== "";
+
+      const hasRightButton =
+        rButton !== null && rButton !== undefined && rButton !== "";
+
+      // Hide buttons before deciding which ones to show.
+      leftButton.style.display = "none";
+      rightButton.style.display = "none";
+      buttonContainer.style.display = "none";
+
+      if (hasLeftButton) {
+        leftButton.textContent = lButton;
+        leftButton.style.display = "block";
+      }
+
+      if (hasRightButton) {
+        rightButton.textContent = rButton;
+        rightButton.style.display = "block";
+      }
+
+      // Show the button container only if at least one button exists.
+      if (hasLeftButton || hasRightButton) {
+        buttonContainer.style.display = "block";
+      }
+    }
+  </script>
+
+
+</body>
+</html>

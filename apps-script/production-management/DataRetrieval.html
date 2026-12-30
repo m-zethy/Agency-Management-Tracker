@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html>
+  <head>
+
+    <link href="https://fonts.googleapis.com/css2?family=Google Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- WHOLE HTML DIALOG CONTAINER (WHDC) -->
+    <style>
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .masterContainer {
+        width: 100%;
+        height: 100%;
+      }
+
+    </style>
+
+    <!-- OTHER UI CONTAINER (OUC) - PARENT: WHDC -->
+    <style>
+
+      .mainContainer {
+        height: 100%;
+        width: 100%;
+        display: flex;
+
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+      .mainContainer::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* MODES UI */
+      .modeContainer {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        gap: 8px;
+      }
+
+      /* LOADING UI */
+      .loadingContainer {
+        height: 80%;
+        width: 100%;
+
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+
+        justify-content: center;
+        align-items: center;
+      }
+      .loadingContainer h3 {
+        margin: 0;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 22px;
+        font-weight: 350;
+      }
+      .spin {
+        width: 80px;
+        height: 80px;
+        border: 4px solid #ddd;
+        border-top: 4px solid #333;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .loadingText::after {
+        content: "";
+        animation: dots 1.5s infinite;
+      }
+      @keyframes dots {
+        0% {content: ""}
+        25% {content: "."}
+        50% {content: ".."}
+        75% {content: "..."}
+        100% {content: ""}
+      }
+
+      /* SUCCESS UI */
+      .successContainer {
+        height: 80%;
+        width: 100%;
+
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+
+        justify-content: center;
+        align-items: center;
+      }
+      .successIcon {
+        height: 100px;
+        width: 100px;
+      }
+      .successIcon svg {
+        height: 100%;
+        width: 100%;
+      }
+      .successCircle {
+        fill: none;
+        stroke: #2E7D32;
+        stroke-width: 4;
+      }
+      .successCheck {
+        fill: none;
+        stroke: #2E7D32;
+        stroke-width: 4;
+
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .successContainer h3 {
+        margin: 0;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 22px;
+        font-weight: 350;
+      }
+
+      /* ERROR UI */
+      .errorContainer {
+        height: 80%;
+        width: 100%;
+
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+
+        justify-content: center;
+        align-items: center;
+      }
+      .errorIcon {
+        height: 100px;
+        width: 100px;
+      }
+      .errorIcon svg {
+        height: 100%;
+        width: 100%;
+      }
+      .errorCircle {
+        fill: none;
+        stroke: #D32F2F;
+        stroke-width: 4;
+      }
+      .errorCheck {
+        fill: none;
+        stroke: #D32F2F;
+        stroke-width: 4;
+
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .errorContainer h3 {
+        margin: 0;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 22px;
+        font-weight: 350;
+      }
+      .messageContainer {
+        display: flex;
+        padding: 0 25px 0 25px;
+        box-sizing: border-box;
+      }
+      
+      #successMessageContent,
+      #successMessageContentDel,
+      #errorMessageContent,
+      #errorMessageContentDel {
+        margin: 0;
+        text-align: center;
+        font-family: "Google Sans", sans-serif;
+        font-size: 15px;
+        font-weight: 400;
+        color: #5F6368;
+      }
+
+      /* GENERATE BUTTON */
+      .recordContainer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+
+        width: 100%;
+        padding-top: 10px;
+      }
+      #recordButton {
+        width: 110px;
+        height: 40px;
+        border-radius: 50px;
+        color: #407BDA;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 450;
+
+        background: transparent;
+        border: none;
+      }
+      #recordButton:hover {
+        background-color: #ECF2FC;
+      }
+
+    </style>
+
+    <!-- MODE UI CONTAINER (MUC) - PARENT: OUC -->
+    <style>
+
+      .allDetailContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .detailContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        background: #F5F5F5;
+        border-radius: 8px 8px 8px 8px;
+
+        padding: 10px 10px;
+        box-sizing: border-box;
+      }
+      .detailContainer label {
+        font-family: "Google Sans", sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+      }
+      .detailContainer input {
+        border: none;
+        height: 30px;
+        padding: 0 10px;
+        box-sizing: border-box;
+        border-radius: 3px;
+      }
+      
+      #clientRetrieve {
+        display: flex;
+      }
+      
+      .all_Button {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .buttonsContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      #allButton {
+        height: 50px;
+        width: 100%;
+
+        background: white;
+        border: transparent;
+        border-radius: 8px;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+        color: #111111;
+      }
+      .buttonsContainer button{
+        height: 35px;
+        width: 100%;
+
+        background: white;
+        border: transparent;
+        border-radius: 8px;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+        color: #111111;
+      }
+      #allButton:hover,
+      .buttonsContainer button:hover {
+        background: #ECF2FC;
+      }
+      #allButton.selected,
+      .buttonsContainer button.selected {
+        background: #ECF2FC;
+        border: 1px solid #407BDA;
+        color: #407BDA;
+      }
+
+      .horizontalLine {
+        border: none;
+        border-top: 1px solid #686A6C;
+        margin: 10px 0;
+      }
+
+      /* SAVE BUTTON */
+      .retrieveContainer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+
+        width: 100%;
+        padding-top: 10px;
+      }
+      #retrieveButton {
+        width: 110px;
+        height: 40px;
+        border-radius: 50px;
+        color: #407BDA;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 450;
+
+        background: transparent;
+        border: none;
+      }
+      #retrieveButton:hover {
+        background-color: #ECF2FC;
+      }
+
+    </style>  
+
+  </head>
+
+  <body>
+    
+    <!-- MASTER DIALOG -->
+    <div class="masterContainer">
+
+      <!-- MAIN UI -->
+      <div id="mainUI" class="mainContainer">
+
+        <div id="deletingRevisionExpense" class="modeContainer">
+
+          <div class="allDetailContainer">
+            <div class="detailContainer">
+              <label>Start Date:</label>
+              <input type="date" id="startDate">
+              <label>End Date:</label>
+              <input type="date" id="endDate">
+            </div>  
+
+            <div class="detailContainer">
+              <label>Choose Clients:</label>
+              <div class="all_Button">
+                <button id="allButton" type="button" value="ALL" onclick="buttonHighlighterB(this, '.otherButtonsContainer button')">ALL</button>
+                <div class="horizontalLine"></div>
+                <div id="clientRetrieve" class="buttonsContainer otherButtonsContainer">
+                </div>
+              </div>
+            </div>
+          </div>  
+
+          <div class="retrieveContainer">
+            <button id="retrieveButton" onclick="retrieve()">RETRIEVE</button>
+          </div>  
+
+        </div>  
+
+      </div>  
+
+      <!-- LOADING UI -->
+      <div id="loadingUI" class="mainContainer">
+
+        <div class="loadingContainer">
+          <div class="spin"></div>
+          <h3 class="loadingText">Retrieving<span class="dots"></span></h3>
+        </div>
+
+      </div>
+
+      <!-- SUCCESS UI -->
+      <div id="successUI" class="mainContainer">
+
+        <div class="successContainer">
+          <div class="successIcon">
+            <svg viewBox="0 0 100 100">
+              <circle class="successCircle" cy="50" cx="50" r="42"></circle>    
+              <path class="successCheck" d="M30 52 L43 65 L70 37"></path>
+            </svg>
+          </div>
+          <h3 class="successText">Saved Successfully</h3>
+          <div class="messageContainer">
+            <p id="successMessageContent"></p>
+          </div>
+        </div>  
+
+      </div>
+
+      <!-- ERROR UI -->
+      <div id="errorUI" class="mainContainer">
+
+        <div class="errorContainer">
+          <div class="errorIcon">
+            <svg viewBox="0 0 100 100">
+              <circle class="errorCircle" cy="50" cx="50" r="42"></circle>    
+              <path class="errorCheck" d="M30 30 L70 70 M70 30 L30 70"></path>
+            </svg>
+          </div>
+          <h3 class="errorText">Error Saving</h3>
+          <div class="messageContainer">
+            <p id="errorMessageContent"></p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- JAVASCRIPT FUNCTIONS -->
+    <script>
+
+      // DISPLAYING UI ON LOADING OF HTML DIALOG ----- //
+      window.onload = function() {
+        displayWhichUI("mainUI");
+        loadActiveAndPausedClients();
+      };
+
+      // PULLING RELATED CLIENTS ----- //
+      function loadActiveAndPausedClients() {
+        google.script.run.withSuccessHandler(function(clients) {
+          const checklist = document.getElementById("clientRetrieve");
+          clients.forEach(function(client) {
+            const button = document.createElement("button");
+            button.value = client[0];
+            button.textContent = client[0];
+            button.onclick = function() {buttonHighlighterA(this);};
+
+            checklist.appendChild(button);
+          });
+        }).getActiveAndPausedClients();
+      }
+
+      // PICKING WHICH UI TO LOAD ----- //
+      function displayWhichUI(id, message) {
+        document.getElementById("mainUI").style.display = "none";
+        document.getElementById("loadingUI").style.display = "none";
+        document.getElementById("successUI").style.display = "none";
+        document.getElementById("errorUI").style.display = "none";
+
+        if ((id === "errorUI" || id === "successUI") && message) {
+          if (id === "errorUI") {
+            document.getElementById("errorMessageContent").textContent = message;
+          }
+          if (id === "successUI") {
+            document.getElementById("successMessageContent").textContent = message;
+          }
+        }
+
+        document.getElementById(id).style.display = "block";
+      }
+
+      // HIGHLIGHTER OF CLICKED (OTHER) BUTTON ----- //
+      function buttonHighlighterA(whichButton) {
+        whichButton.classList.toggle("selected");
+        document.getElementById("allButton").classList.remove("selected");
+      }
+      // HIGHLIGHTER OF CLICKED ("ALL") BUTTON ----- //
+      function buttonHighlighterB(whichButton, buttonGroupName) {
+        const buttons = document.querySelectorAll(buttonGroupName);
+        buttons.forEach(button => button.classList.remove("selected"));
+        whichButton.classList.add("selected");
+      }
+
+      // BUTTON FOR SHIFTING INTO APP SCRIPT ----- //
+      function retrieve() {
+
+        const startDate = document.getElementById("startDate").value;
+        const endDate = document.getElementById("endDate").value;
+
+        const clients = Array.from(document.querySelectorAll(".all_Button button.selected")).map(button => button.value);
+
+        if (!startDate || !endDate || clients.length === 0) {
+          displayWhichUI("errorUI", "Please complete the necessary details required for retrieving data from the database. This includes the start date, end date, and at least one client to retrieve data from.");
+          return;
+        }
+
+        displayWhichUI("loadingUI");
+        google.script.run.withSuccessHandler(message => {displayWhichUI("successUI", message);}).withFailureHandler(error => {displayWhichUI("errorUI", error.message);}).retrieveData(clients, startDate, endDate);
+
+      }             
+    </script>
+
+  </body>
+
+</html>

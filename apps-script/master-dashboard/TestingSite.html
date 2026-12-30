@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+  <body>
+
+    <h4>Check Clients to create trackers for:</h4>
+    <br><br>
+
+    <div id="clientChecklist"></div>
+
+    <br><br>
+    <button onclick="save()">Save</button>
+
+    <script>
+
+      function loadChosenClients() {
+        google.script.run.withSuccessHandler(function(clients) {
+          const checklist = document.getElementById("clientChecklist");
+          clients.forEach(function(client) {
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.name = "checkedBoxes";
+            checkbox.value = client;
+            checkbox.id = "client_" + client;
+            const label = document.createElement("label");
+            label.htmlFor = checkbox.id;
+            label.textContent = client;
+            checklist.appendChild(checkbox);
+            checklist.appendChild(label);
+            checklist.appendChild(document.createElement("br"));
+          });
+        }).remainingClients();
+      }
+
+      loadChosenClients();
+
+    </script>  
+    
+  </body>
+</html>

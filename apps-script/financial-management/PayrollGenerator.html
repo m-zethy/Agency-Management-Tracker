@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html>
+
+
+  <head>
+
+    <link href="https://fonts.googleapis.com/css2?family=Google Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- WHOLE HTML DIALOG CONTAINER (WHDC) -->
+    <style>
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .masterContainer {
+        width: 100%;
+        height: 100%;
+      }
+
+    </style>
+
+    <!-- COMPENSATION TYPE CONTAINER (CTC) - PARENT: WHDC -->
+    <style>
+
+      .compensationTypeContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        background: #F5F5F5;
+        border-radius: 8px 8px 8px 8px;
+
+        padding: 10px 10px;
+        box-sizing: border-box;
+      }
+
+      .compensationTypeContainer label {
+        font-family: "Google Sans", sans-serif;
+        font-size: 15px;
+        font-weight: 400;
+      }
+
+      .compensationTypeButtons {
+        box-sizing: border-box;
+        display: flex;
+        width: 100%;
+        gap: 3px;
+      }
+
+      .compensationTypeButtons button {
+        flex: 1;
+        height: 35px;
+
+        background: white;
+        border: transparent;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+        color: #111111;
+      }
+
+      .compensationTypeButtons button:hover {
+        background: #ECF2FC;
+      }
+
+      .compensationTypeButtons button.selected {
+        background: #ECF2FC;
+        border: 1px solid #407BDA;
+        color: #407BDA;
+      }
+
+      .compensationTypeButtons button:first-child {
+        border-radius: 8px 0 0 8px;
+      }
+
+      .compensationTypeButtons button:last-child {
+        border-radius: 0 8px 8px 0;
+      }
+    
+    </style>
+
+    <!-- OTHER UI CONTAINER (OUC) - PARENT: WHDC -->
+    <style>
+
+      .mainContainer {
+        width: 100%;
+        height: 100%;
+        display: none;
+      }
+
+      .modeUI {
+        display: none;
+      }
+
+      /* MAIN CONTAINER UI */
+      .mainContainerContents {
+        display: flex;
+        flex-direction: column;
+        gap: 8px; 
+
+        height: 100%;
+        width: 100%;
+
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+      .mainContainerContents::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* LOADING UI */
+      .loadingContainer {
+        height: 80%;
+        width: 100%;
+
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+
+        justify-content: center;
+        align-items: center;
+      }
+      .loadingContainer h3 {
+        margin: 0;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 22px;
+        font-weight: 350;
+      }
+      .spin {
+        width: 80px;
+        height: 80px;
+        border: 4px solid #ddd;
+        border-top: 4px solid #333;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .loadingText::after {
+        content: "";
+        animation: dots 1.5s infinite;
+      }
+      @keyframes dots {
+        0% {content: ""}
+        25% {content: "."}
+        50% {content: ".."}
+        75% {content: "..."}
+        100% {content: ""}
+      }
+
+      /* SUCCESS UI */
+      .successContainer {
+        height: 80%;
+        width: 100%;
+
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+
+        justify-content: center;
+        align-items: center;
+      }
+      .successIcon {
+        height: 100px;
+        width: 100px;
+      }
+      .successIcon svg {
+        height: 100%;
+        width: 100%;
+      }
+      .successCircle {
+        fill: none;
+        stroke: #2E7D32;
+        stroke-width: 4;
+      }
+      .successCheck {
+        fill: none;
+        stroke: #2E7D32;
+        stroke-width: 4;
+
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .successContainer h3 {
+        margin: 0;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 22px;
+        font-weight: 350;
+      }
+
+      /* ERROR UI */
+      .errorContainer {
+        height: 80%;
+        width: 100%;
+
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+
+        justify-content: center;
+        align-items: center;
+      }
+      .errorIcon {
+        height: 100px;
+        width: 100px;
+      }
+      .errorIcon svg {
+        height: 100%;
+        width: 100%;
+      }
+      .errorCircle {
+        fill: none;
+        stroke: #D32F2F;
+        stroke-width: 4;
+      }
+      .errorCheck {
+        fill: none;
+        stroke: #D32F2F;
+        stroke-width: 4;
+
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .errorContainer h3 {
+        margin: 0;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 22px;
+        font-weight: 350;
+      }
+      .errorMessage {
+        display: flex;
+        padding: 0 25px 0 25px;
+        box-sizing: border-box;
+      }
+      #errorMessageContent {
+        margin: 0;
+        text-align: center;
+        font-family: "Google Sans", sans-serif;
+        font-size: 15px;
+        font-weight: 400;
+        color: #5F6368;
+      }
+
+      /* GENERATE BUTTON */
+      .generateContainer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+
+        width: 100%;
+        padding-top: 10px;
+      }
+      #generateButton {
+        width: 110px;
+        height: 40px;
+        border-radius: 50px;
+        color: #407BDA;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 450;
+
+        background: transparent;
+        border: none;
+      }
+      #generateButton:hover {
+        background-color: #ECF2FC;
+      }
+      
+    </style>  
+
+    <!-- PAYROLL (P) - PARENT: WHDC -->
+    <style>
+
+      .modeUI {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+
+        background: #F5F5F5;
+        border-radius: 8px 8px 8px 8px;
+
+        padding: 10px 10px;
+        box-sizing: border-box;
+      }
+
+      .modeUI h3 {
+        margin: 0 0 3px 0;
+        font-family: "Google Sans", sans-serif;
+        font-size: 22px;
+        font-weight: 350;
+      }
+
+      .dateContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .dateContainer label {
+        font-family: "Google Sans", sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+      }
+
+      .dateContainer input {
+        border: none;
+        height: 30px;
+        padding: 0 10px;
+        box-sizing: border-box;
+        border-radius: 3px;
+      }
+
+      .dateContainer select {
+        border: none;
+        height: 30px;
+        padding: 0 8px;
+        box-sizing: border-box;
+        border-radius: 3px;
+      }
+
+    </style>
+
+    <!-- CURRENCY CONTAINER (CC) - PARENT: WHDC -->
+    <style>
+
+      .currencyContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        background: #F5F5F5;
+        border-radius: 8px 8px 8px 8px;
+
+        padding: 10px 10px;
+        box-sizing: border-box;
+      }
+
+      .currencyContainer label {
+        font-family: "Google Sans", sans-serif;
+        font-size: 15px;
+        font-weight: 400;
+      }
+
+      .currencyButtons {
+        display: flex;
+        width: 100%;
+        gap: 3px;
+      }
+
+      .currencyButtons button {
+        flex: 1;
+        height: 35px;
+
+        background: white;
+        border-color: transparent;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        color: #111111;
+      }
+
+      .currencyButtons button:hover {
+        background: #ECF2FC;
+      }
+
+      .currencyButtons button.selected {
+        background: #ECF2FC;
+        border: 1px solid #407BDA;
+        color: #407BDA;
+      }
+
+      .currencyButtons button:first-child {
+        border-radius: 8px 0 0 8px;
+      }
+
+      .currencyButtons button:last-child {
+        border-radius: 0 8px 8px 0;
+      }
+
+    </style>  
+
+  </head>
+
+
+  <body>
+
+    <!-- MASTER DIALOG -->
+    <div class="masterContainer">
+
+      <!-- MAIN UI -->
+      <div id="mainUI" class="mainContainer">
+
+        <!-- DIALOG CONTENT --> 
+        <div class="mainContainerContents">
+
+          <!-- COMPENSATION TYPE -->
+          <div class="compensationTypeContainer">
+            <label>Compensation Type:</label>
+
+            <div class="compensationTypeButtons">
+              <button value="monthlyPayroll" onclick="displayWhichBlockUI(this); buttonHighlighter(this, '.compensationTypeButtons button');">Monthly Payroll</button>
+              <button value="biweeklyPayroll" onclick="displayWhichBlockUI(this); buttonHighlighter(this, '.compensationTypeButtons button');">Bi-Weekly Payroll</button>
+              <button value="customizedPayroll" onclick="displayWhichBlockUI(this); buttonHighlighter(this, '.compensationTypeButtons button');">Customized Payroll</button>
+            </div>
+          </div>
+
+          <!-- MONTHLY PAYROLL -->
+          <div id="monthlyPayrollContainer" class="modeUI">
+
+            <h3>Monthly Payroll</h3>
+
+            <div class="dateContainer">
+              <label>Indicate Year: </label>
+              <input type="number" id="monthlyPayrollYear">
+            </div>
+
+            <div class="dateContainer">
+              <label>Indicate Month: </label>
+              <select id="monthlyPayrollMonth">
+                <option value="" selected disabled></option>
+                <option value="1">January</option>
+                <option value="2">February</option>
+                <option value="3">March</option>
+                <option value="4">April</option>
+                <option value="5">May</option>
+                <option value="6">June</option>
+                <option value="7">July</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+              </select>
+            </div>
+
+          </div>
+
+          <!-- BI-WEEKLY PAYROLL -->
+          <div id="biweeklyPayrollContainer" class="modeUI">
+
+            <h3>Bi-Weekly Payroll</h3>
+
+            <div class="dateContainer">
+              <label>Indicate Year: </label>
+              <input type="number" id="biweeklyPayrollYear">
+            </div>  
+
+            <div class="dateContainer">
+              <label>Indicate Month: </label>
+              <select id="biweeklyPayrollMonth">
+                <option value="" selected disabled></option>
+                <option value="1">January</option>
+                <option value="2">February</option>
+                <option value="3">March</option>
+                <option value="4">April</option>
+                <option value="5">May</option>
+                <option value="6">June</option>
+                <option value="7">July</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+              </select>
+            </div>  
+
+            <div class="dateContainer">
+              <label>Indicate Day: </label>
+              <select id="biweeklyPayrollDay">
+                <option value="" selected disabled></option>
+                <option value="1">15th</option>
+                <option value="2">30th</option>
+              </select>
+            </div>  
+
+          </div>
+
+          <!-- CUSTOMIZED PAYROLL -->
+          <div id="customizedPayrollContainer" class="modeUI">
+
+            <h3>Customized Payroll</h3>
+
+            <div class="dateContainer">
+              <label>Date Started: </label>
+              <input type="date" id="customizedPayrollStart">
+            </div>  
+
+            <div class="dateContainer">
+              <label>Date Ended: </label>
+              <input type="date" id="customizedPayrollEnd">    
+            </div>  
+
+          </div>
+
+          <!-- CURRENCY -->
+          <div class="currencyContainer">
+            <label>Currency: </label>
+
+            <div class="currencyButtons">
+              <button id="pCurrency" onclick="buttonHighlighter(this, '.currencyButtons button')"></button>
+              <button id="sCurrency" onclick="buttonHighlighter(this, '.currencyButtons button')"></button>
+            </div>  
+          </div>
+
+          <!-- GENERATE BUTTON -->
+          <div class="generateContainer">
+            <button id="generateButton" onclick="generate()">GENERATE</button>
+          </div>  
+
+        </div>
+
+      </div>
+
+      <!-- LOADING UI -->
+      <div id="loadingUI" class="mainContainer">
+
+        <div class="loadingContainer">
+          <div class="spin"></div>
+          <h3 class="loadingText">Generating<span class="dots"></span></h3>
+        </div>
+
+      </div>
+
+      <!-- SUCCESS UI -->
+      <div id="successUI" class="mainContainer">
+
+        <div class="successContainer">
+          <div class="successIcon">
+            <svg viewBox="0 0 100 100">
+              <circle class="successCircle" cy="50" cx="50" r="42"></circle>    
+              <path class="successCheck" d="M30 52 L43 65 L70 37"></path>
+            </svg>
+          </div>
+          <h3 class="successText">Generated Successfully</h3>
+        </div>  
+
+      </div>
+
+      <!-- ERROR UI -->
+      <div id="errorUI" class="mainContainer">
+
+        <div class="errorContainer">
+          <div class="errorIcon">
+            <svg viewBox="0 0 100 100">
+              <circle class="errorCircle" cy="50" cx="50" r="42"></circle>    
+              <path class="errorCheck" d="M30 30 L70 70 M70 30 L30 70"></path>
+            </svg>
+          </div>
+          <h3 class="errorText">Error Generating</h3>
+          <div class="errorMessage">
+            <p id="errorMessageContent"></p>
+          </div>  
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- JAVASCRIPT FUNCTIONS -->
+    <script>
+      // PULLING MODE FROM HTML DIALOG ----- //
+      const mode = "<?!= mode?>";
+
+      // DISPLAYING UI ON LOADING OF HTML DIALOG ----- //
+      window.onload = function() {
+        displayWhichUI("mainUI");
+        loadCurrencies();
+      };
+
+      // LOADING WHICH CURRENCY TO INCLUDE ----- //
+      function loadCurrencies() {
+        google.script.run.withSuccessHandler(function(primaryCurrency) {
+          const currency = document.getElementById("pCurrency");
+            currency.value = primaryCurrency;
+            currency.textContent = primaryCurrency;
+        }).getPrimaryCurrency();
+
+        google.script.run.withSuccessHandler(function(secondaryCurrency) {
+          const currency = document.getElementById("sCurrency");
+            currency.value = secondaryCurrency;
+            currency.textContent = secondaryCurrency;
+        }).getSecondaryCurrency();
+      }
+
+      // PICKING WHICH UI TO LOAD ----- //
+      function displayWhichUI(id, message) {
+        document.getElementById("mainUI").style.display = "none";
+        document.getElementById("loadingUI").style.display = "none";
+        document.getElementById("successUI").style.display = "none";
+        document.getElementById("errorUI").style.display = "none";
+
+        if (id === "errorUI" && message) {
+          document.getElementById("errorMessageContent").textContent = message;
+        }
+
+        document.getElementById(id).style.display = "block";
+      }
+
+      // PICKING WHICH BLOCK UI TO LOAD AFTER CHOOSING ----- //
+      function displayWhichBlockUI(whichUI) {
+        const compensationType = whichUI.value;
+
+        document.getElementById("monthlyPayrollContainer").style.display = "none";
+        document.getElementById("biweeklyPayrollContainer").style.display = "none";
+        document.getElementById("customizedPayrollContainer").style.display = "none";
+
+        if (compensationType === "monthlyPayroll") {
+          document.getElementById("monthlyPayrollContainer").style.display = "flex";
+        } 
+        else if (compensationType === "biweeklyPayroll") {
+          document.getElementById("biweeklyPayrollContainer").style.display = "flex";
+        }
+        else if (compensationType === "customizedPayroll") {
+          document.getElementById("customizedPayrollContainer").style.display = "flex";
+        }
+      }
+
+      // HIGHLIGHTER OF CLICKED BUTTON ----- //
+      function buttonHighlighter(whichButton, buttonGroupName) {
+        const buttons = document.querySelectorAll(buttonGroupName);
+        buttons.forEach(button => {button.classList.remove("selected");});
+        whichButton.classList.add("selected");
+      }
+
+      // BUTTON FOR SHIFTING INTO APP SCRIPT ----- //
+      function generate() {
+        const cur = document.querySelector(".currencyButtons button.selected");
+        const compType = document.querySelector(".compensationTypeButtons button.selected");
+
+        if (!compType) {
+          displayWhichUI("errorUI", "Please choose which mode of payroll you want to generate. Choose either monthly, bi-weekly, or customized, and complete the necessary details required.");
+          return;
+        }
+
+        const compensationType = compType.value;
+
+        if (compensationType === "monthlyPayroll") {
+          const year = Number(document.getElementById("monthlyPayrollYear").value);
+          const month = Number(document.getElementById("monthlyPayrollMonth").value);
+          
+          if (!year || !month || !cur) {
+            displayWhichUI("errorUI", "Please complete the necessary details required for payroll generation. This includes the year, month, and currency under Monthly Payroll.");
+            return;
+          }
+
+          const currency = cur.value;
+          displayWhichUI("loadingUI");
+          const details = [year, month];
+          google.script.run.withSuccessHandler(() => {displayWhichUI("successUI");}).withFailureHandler(error => {displayWhichUI("errorUI");}).generatePayroll(compensationType, details, currency, mode);
+        }
+        else if (compensationType === "biweeklyPayroll") {
+          const year = Number(document.getElementById("biweeklyPayrollYear").value);
+          const month = Number(document.getElementById("biweeklyPayrollMonth").value);
+          const day = Number(document.getElementById("biweeklyPayrollDay").value);
+
+          if (!year || !month || !day || !cur) {
+            displayWhichUI("errorUI", "Please complete the necessary details required for payroll generation. This includes the year, month, day, and currency under Bi-Weekly Payroll.");
+            return;
+          }
+
+          const currency = cur.value;
+          displayWhichUI("loadingUI");
+          const details = [year, month, day];
+          google.script.run.withSuccessHandler(() => {displayWhichUI("successUI");}).withFailureHandler(error => {displayWhichUI("errorUI");}).generatePayroll(compensationType, details, currency, mode);
+        }
+        else if (compensationType === "customizedPayroll") {
+          const startDate = document.getElementById("customizedPayrollStart").value;
+          const endDate = document.getElementById("customizedPayrollEnd").value;
+
+          if (!startDate || !endDate || !cur) {
+            displayWhichUI("errorUI", "Please complete the necessary details required for payroll generation. This includes the start date, end date, and currency under Customized Payroll.");
+            return;
+          }
+
+          const currency = cur.value;
+          displayWhichUI("loadingUI");
+          const details = [startDate, endDate];
+          google.script.run.withSuccessHandler(() => {displayWhichUI("successUI");}).withFailureHandler(error => {displayWhichUI("errorUI");}).generatePayroll(compensationType, details, currency, mode);
+        }
+      }
+
+    </script>
+
+  </body>
+
+
+</html>

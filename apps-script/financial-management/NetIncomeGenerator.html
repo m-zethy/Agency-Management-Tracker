@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+
+    <style>
+
+      .modeUI {
+        display: none;
+      }
+
+      .spin {
+        width: 30px;
+        height: 30px;
+        border: 4px solid #ddd;
+        border-top: 4px solid #333;
+        border-radius: 50%;
+
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+    </style>  
+
+  </head>
+
+  <body>
+    
+    <div id="mainUI" style="display: none;">
+
+      <label>Revenue Type: </label>
+      <select id="incomeType" onchange="uiDisplay()">
+        <option value="" selected disabled>Select an option...</option>
+        <option value="monthlyNetIncome">Monthly Net Income</option>
+        <option value="biweeklyNetIncome">Bi-Weekly Net Income</option>
+        <option value="customizedNetIncome">Customized Net Income</option>       
+      </select>
+
+      <br><br>
+
+      <div id="monthlyNetIncome" class="modeUI">
+        <h3>Monthly Net Income</h3>
+
+        <label>Indicate Year: </label>
+        <input type="number" id="monthlyNetIncomeYear" placeholder="Enter year">
+        
+        <br><br>
+
+        <label>Indicate Month: </label>
+        <select id="monthlyNetIncomeMonth">
+          <option value="" selected disabled>Select month...</option>
+          <option value="1">January</option>
+          <option value="2">February</option>
+          <option value="3">March</option>
+          <option value="4">April</option>
+          <option value="5">May</option>
+          <option value="6">June</option>
+          <option value="7">July</option>
+          <option value="8">August</option>
+          <option value="9">September</option>
+          <option value="10">October</option>
+            <option value="11">November</option>
+          <option value="12">December</option>
+        </select>  
+      </div>  
+
+      <div id="biweeklyNetIncome" class="modeUI">
+        <h3>Bi-Weekly Net Income</h3>
+
+        <label>Indicate Year: </label>
+        <input type="number" id="biweeklyNetIncomeYear" placeholder="Enter year">
+      
+        <br><br>
+        <label>Indicate Month: </label>
+        <select id="biweeklyNetIncomeMonth">
+          <option value="" selected disabled>Select month...</option>
+          <option value="1">January</option>
+          <option value="2">February</option>
+          <option value="3">March</option>
+          <option value="4">April</option>
+          <option value="5">May</option>
+          <option value="6">June</option>
+          <option value="7">July</option>
+          <option value="8">August</option>
+          <option value="9">September</option>
+          <option value="10">October</option>
+          <option value="11">November</option>
+          <option value="12">December</option>
+        </select>  
+
+        <br><br>
+
+        <label>Indicate Day: </label>
+        <select id="biweeklyNetIncomeDay">
+          <option value="" selected disabled>Select day...</option>
+          <option value="1">15th</option>
+          <option value="2">30th</option>
+        </select>  
+      </div>  
+
+      <div id="customizedNetIncome" class="modeUI">
+        <h3>Customized Net Income</h3>
+
+        <label>Indicate Date Started: </label>
+        <input type="date" id="customizedNetIncomeStart" placeholder="Enter date">
+
+        <br><br>
+
+        <label>Indicate Date Ended: </label>
+        <input type="date" id="customizedNetIncomeEnd" placeholder="Enter date">
+      </div> 
+
+      <br><br>
+
+      <label>Indicate Currency: </label>
+      <input type="radio" name="currency" value="USD">
+      <label>USD </label>
+      <input type="radio" name="currency" value="PHP">
+      <label>PHP </label>
+
+      <br><br>
+
+      <button onclick="generate()">Generate</button>
+
+    </div>  
+
+    <!--- ADDITIONAL UIs --->
+
+    <div id="loadingUI" style="display:none;">
+      <div class="spin"></div>
+      <h3>Generating...</h3>
+    </div>
+
+    <div id="successUI" style="display:none;">
+      <h3>✓ Saved successfully!</h3>
+    </div>
+
+    <div id="errorUI" style="display:none;">
+      <h3>Something went wrong.</h3>
+      <p id="errorMessage"></p>
+    </div>
+
+    <!--- -------------- --->
+
+    <script>
+
+      function showAdditionalUi(id) {
+
+        document.getElementById("mainUI").style.display = "none";
+        document.getElementById("loadingUI").style.display = "none";
+        document.getElementById("successUI").style.display = "none";
+        document.getElementById("errorUI").style.display = "none";
+
+        document.getElementById(id).style.display = "block";
+
+      }
+
+      function uiDisplay() {
+
+        const incomeType = document.getElementById("incomeType").value;
+
+        document.getElementById("monthlyNetIncome").style.display = "none";
+        document.getElementById("biweeklyNetIncome").style.display = "none";
+        document.getElementById("customizedNetIncome").style.display = "none";
+
+        if (incomeType === "monthlyNetIncome") {
+          document.getElementById("monthlyNetIncome").style.display = "block";
+        } else if (revenueType === "biweeklyNetIncome") {
+          document.getElementById("biweeklyNetIncome").style.display = "block";
+        } else if (revenueType === "customizedNetIncome") {
+          document.getElementById("customizedNetIncome").style.display = "block";
+        }
+
+      }
+
+      function generate() {
+
+        showAdditionalUi("loadingUI");
+
+        const currency = document.querySelector(`input[name="currency"]:checked`).value;
+        const incomeType = document.getElementById("incomeType").value;
+
+        if (incomeType === "monthlyNetIncome") {
+
+          const year = Number(document.getElementById("monthlyNetIncomeYear").value);
+          const month = Number(document.getElementById("monthlyNetIncomeMonth").value);
+
+          const details = [year, month];
+
+          google.script.run.withSuccessHandler(() => {showAdditionalUi("successUI");}).withFailureHandler(error => {showAdditionalUi("errorUI");}).generateNetIncome(revenueType, details, currency);
+
+        } else if (incomeType === "biweeklyNetIncome") {
+
+          const year = Number(document.getElementById("biweeklyNetIncomeYear").value);
+          const month = Number(document.getElementById("biweeklyNetIncomeMonth").value);
+          const day = Number(document.getElementById("biweeklyNetIncomeDay").value);
+
+          const details = [year, month, day];
+
+          google.script.run.withSuccessHandler(() => {showAdditionalUi("successUI");}).withFailureHandler(error => {showAdditionalUi("errorUI");}).generateNetIncome(revenueType, details, currency);
+
+        } else if (incomeType === "customizedNetIncome") {
+
+          const startDate = document.getElementById("customizedNetIncomeStart").value;
+          const endDate = document.getElementById("customizedNetIncomeEnd").value;
+
+          const details = [startDate, endDate];
+
+          google.script.run.withSuccessHandler(() => {showAdditionalUi("successUI");}).withFailureHandler(error => {showAdditionalUi("errorUI");}).generateNetIncome(revenueType, details, currency);
+
+        }
+
+      }
+
+    </script>  
+
+  </body>
+</html>

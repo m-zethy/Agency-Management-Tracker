@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    
+    <label>Start Date: </label>
+    <input type="date" id="startDate" placeholder="Enter start date...">
+
+    <br><br>
+
+    <label>End Date: </label>
+    <input type="date" id="endDate" placeholder="Enter end date...">
+
+    <div class="sample">
+      <button type="button">Button A</button>
+      <button type="button">Button B</button>
+      <button type="button">Button C</button>
+      <button type="button">Button D</button>
+      <button type="button">Button E</button>
+    </div>  
+
+    <br><br>
+
+    <button onclick="save()">Save</button>
+
+    <script>
+
+      function save() {
+        const startDate = document.getElementById("startDate").value;
+        const endDate = document.getElementById("endDate").value;
+
+        const array = Array.from(document.querySelectorAll(".sample button")).map(button => button.value);
+
+        google.script.run.withSuccessHandler(() => {google.script.host.close();}).testingSiteHTML_B(startDate, endDate, array);
+      }
+
+    </script>  
+
+  </body>
+</html>

@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html>
+  
+
+  <head>
+
+    <link href="https://fonts.googleapis.com/css2?family=Google Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- WHOLE HTML DIALOG CONTAINER (WHDC) -->
+    <style>
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .masterContainer {
+        width: 100%;
+        height: 100%;
+      }
+
+    </style>
+
+    <!-- OTHER UI CONTAINER (OUC) - PARENT: WHDC -->
+    <style>
+
+      .mainContainer {
+        height: 100%;
+        width: 100%;
+        display: flex;
+      }
+
+      /* MODES UI */
+      .modeContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+      .modeContainer::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* LOADING UI */
+      .loadingContainer {
+        height: 80%;
+        width: 100%;
+
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+
+        justify-content: center;
+        align-items: center;
+      }
+      .loadingContainer h3 {
+        margin: 0;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 22px;
+        font-weight: 350;
+      }
+      .spin {
+        width: 80px;
+        height: 80px;
+        border: 4px solid #ddd;
+        border-top: 4px solid #333;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .loadingText::after {
+        content: "";
+        animation: dots 1.5s infinite;
+      }
+      @keyframes dots {
+        0% {content: ""}
+        25% {content: "."}
+        50% {content: ".."}
+        75% {content: "..."}
+        100% {content: ""}
+      }
+
+      /* SUCCESS UI */
+      .successContainer {
+        height: 80%;
+        width: 100%;
+
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+
+        justify-content: center;
+        align-items: center;
+      }
+      .successIcon {
+        height: 100px;
+        width: 100px;
+      }
+      .successIcon svg {
+        height: 100%;
+        width: 100%;
+      }
+      .successCircle {
+        fill: none;
+        stroke: #2E7D32;
+        stroke-width: 4;
+      }
+      .successCheck {
+        fill: none;
+        stroke: #2E7D32;
+        stroke-width: 4;
+
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .successContainer h3 {
+        margin: 0;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 22px;
+        font-weight: 350;
+      }
+
+      /* ERROR UI */
+      .errorContainer {
+        height: 80%;
+        width: 100%;
+
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+
+        justify-content: center;
+        align-items: center;
+      }
+      .errorIcon {
+        height: 100px;
+        width: 100px;
+      }
+      .errorIcon svg {
+        height: 100%;
+        width: 100%;
+      }
+      .errorCircle {
+        fill: none;
+        stroke: #D32F2F;
+        stroke-width: 4;
+      }
+      .errorCheck {
+        fill: none;
+        stroke: #D32F2F;
+        stroke-width: 4;
+
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .errorContainer h3 {
+        margin: 0;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 22px;
+        font-weight: 350;
+      }
+      .messageContainer {
+        display: flex;
+        padding: 0 25px 0 25px;
+        box-sizing: border-box;
+      }
+      
+      #successMessageContent,
+      #successMessageContentDel,
+      #errorMessageContent,
+      #errorMessageContentDel {
+        margin: 0;
+        text-align: center;
+        font-family: "Google Sans", sans-serif;
+        font-size: 15px;
+        font-weight: 400;
+        color: #5F6368;
+      }
+
+      /* GENERATE BUTTON */
+      .recordContainer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+
+        width: 100%;
+        padding-top: 10px;
+      }
+      #recordButton {
+        width: 110px;
+        height: 40px;
+        border-radius: 50px;
+        color: #407BDA;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 450;
+
+        background: transparent;
+        border: none;
+      }
+      #recordButton:hover {
+        background-color: #ECF2FC;
+      }
+
+    </style>
+
+    <!-- MODE UI CONTAINER (MUC) - PARENT: OUC -->
+    <style>
+
+      .allDetailContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .detailContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        background: #F5F5F5;
+        border-radius: 8px 8px 8px 8px;
+
+        padding: 10px 10px;
+        box-sizing: border-box;
+      }
+      .detailContainer label {
+        font-family: "Google Sans", sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+      }
+      .detailContainer select {
+        border: none;
+        height: 30px;
+        padding: 0 10px;
+        box-sizing: border-box;
+        border-radius: 3px;
+      }
+      
+      .amountContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        background: #F5F5F5;
+        border-radius: 8px 8px 8px 8px;
+
+        padding: 10px 10px;
+        box-sizing: border-box;
+      }
+      .amountContainer label {
+        font-family: "Google Sans", sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+        margin-bottom: 4px;
+      }
+      .amountContainer input {
+        border: none;
+        height: 30px;
+        padding: 0 10px;
+        box-sizing: border-box;
+        border-radius: 3px 3px 0 0;
+      }
+      .currencyButtons {
+        box-sizing: border-box;
+        display: flex;
+        width: 100%;
+        gap: 3px;
+      }
+      .currencyButtons button {
+        flex: 1;
+        height: 35px;
+
+        background: white;
+        border: transparent;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+        color: #111111;
+      }
+      .currencyButtons button:hover {
+        background: #ECF2FC;
+      }
+      .currencyButtons button.selected {
+        background: #ECF2FC;
+        border: 1px solid #407BDA;
+        color: #407BDA;
+      }
+      .currencyButtons button:first-child {
+        border-radius: 0 0 0 8px;
+      }
+      .currencyButtons button:last-child {
+        border-radius: 0 0 8px 0;
+      }
+
+      .buttonsContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .buttonsContainer button{
+        height: 35px;
+        width: 100%;
+
+        background: white;
+        border: transparent;
+        border-radius: 8px;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+        color: #111111;
+      }
+      .buttonsContainer button:hover {
+        background: #ECF2FC;
+      }
+      .buttonsContainer button.selected {
+        background: #ECF2FC;
+        border: 1px solid #407BDA;
+        color: #407BDA;
+      }
+
+      /* SAVE BUTTON */
+      .saveContainer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+
+        width: 100%;
+        padding-top: 10px;
+      }
+      #saveButton {
+        width: 110px;
+        height: 40px;
+        border-radius: 50px;
+        color: #407BDA;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 450;
+
+        background: transparent;
+        border: none;
+      }
+      #saveButton:hover {
+        background-color: #ECF2FC;
+      }
+
+    </style>  
+
+  </head>
+
+
+  <body>
+
+    <!-- MASTER DIALOG -->
+    <div class="masterContainer">
+
+      <!-- MAIN UI -->
+      <div id="mainUI" class="mainContainer">
+
+        <div id="newRevisionExpense" class="modeContainer">
+
+          <div class="allDetailContainer">
+            <div class="detailContainer">
+              <label>Choose Client: </label>
+                <select id="newRevClient">
+                  <option value="" selected disabled></option>
+                </select>
+            </div>  
+
+            <div class="amountContainer">
+              <label>Amount: </label>
+              <input type="number" id="newRevAmount">
+              <div class="currencyButtons curencyButtonsNewRev">
+                <button class="pCurrency" onclick="buttonHighlighter(this, '.curencyButtonsNewRev button')"></button>
+                <button class="sCurrency" onclick="buttonHighlighter(this, '.curencyButtonsNewRev button')"></button>
+              </div>
+            </div>
+          </div>           
+
+          <div class="saveContainer">
+            <button id="saveButton" onclick="save()">SAVE</button>
+          </div>  
+
+        </div>  
+
+        <div id="adjustingRevisionExpense" class="modeContainer">
+
+          <div class="allDetailContainer">
+            <div class="detailContainer">
+              <label>Choose Client: </label>
+                <select id="adjRevClient">
+                  <option value="" selected disabled></option>
+                </select>
+            </div>  
+
+            <div class="amountContainer">
+              <label>Amount: </label>
+              <input type="number" id="adjRevAmount">
+              <div class="currencyButtons curencyButtonsAdjRev">
+                <button class="pCurrency" onclick="buttonHighlighter(this, '.curencyButtonsAdjRev button')"></button>
+                <button class="sCurrency" onclick="buttonHighlighter(this, '.curencyButtonsAdjRev button')"></button>
+              </div>
+            </div>
+          </div>  
+
+          <div class="saveContainer">
+            <button id="saveButton" onclick="save()">SAVE</button>
+          </div>
+
+        </div>
+
+        <div id="deletingRevisionExpense" class="modeContainer">
+
+          <div class="allDetailContainer">
+            <div class="detailContainer">
+              <label>Choose Client:</label>
+              <div id="delRevClient" class="buttonsContainer delRevButtonsContainer">
+              </div>
+            </div>
+          </div>  
+
+          <div class="saveContainer">
+            <button id="saveButton" onclick="save()">DELETE</button>
+          </div>  
+
+        </div>
+
+      </div>  
+
+      <!-- LOADING UI -->
+      <div id="loadingUI" class="mainContainer">
+
+        <div class="loadingContainer">
+          <div class="spin"></div>
+          <h3 class="loadingText">Saving<span class="dots"></span></h3>
+        </div>
+
+      </div>
+
+      <!-- SUCCESS UI -->
+      <div id="successUI" class="mainContainer">
+
+        <div class="successContainer">
+          <div class="successIcon">
+            <svg viewBox="0 0 100 100">
+              <circle class="successCircle" cy="50" cx="50" r="42"></circle>    
+              <path class="successCheck" d="M30 52 L43 65 L70 37"></path>
+            </svg>
+          </div>
+          <h3 class="successText">Saved Successfully</h3>
+          <div class="messageContainer">
+            <p id="successMessageContent"></p>
+          </div>
+        </div>  
+
+      </div>
+
+      <!-- ERROR UI -->
+      <div id="errorUI" class="mainContainer">
+
+        <div class="errorContainer">
+          <div class="errorIcon">
+            <svg viewBox="0 0 100 100">
+              <circle class="errorCircle" cy="50" cx="50" r="42"></circle>    
+              <path class="errorCheck" d="M30 30 L70 70 M70 30 L30 70"></path>
+            </svg>
+          </div>
+          <h3 class="errorText">Error Saving</h3>
+          <div class="messageContainer">
+            <p id="errorMessageContent"></p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- LOADING UI (DELETE) -->
+      <div id="loadingUIDel" class="mainContainer">
+
+        <div class="loadingContainer">
+          <div class="spin"></div>
+          <h3 class="loadingText">Deleting<span class="dots"></span></h3>
+        </div>
+
+      </div>
+
+      <!-- SUCCESS UI (DELETE) -->
+      <div id="successUIDel" class="mainContainer">
+
+        <div class="successContainer">
+          <div class="successIcon">
+            <svg viewBox="0 0 100 100">
+              <circle class="successCircle" cy="50" cx="50" r="42"></circle>    
+              <path class="successCheck" d="M30 52 L43 65 L70 37"></path>
+            </svg>
+          </div>
+          <h3 class="successText">Deleted Successfully</h3>
+          <div class="messageContainer">
+            <p id="successMessageContentDel"></p>
+          </div>
+        </div>  
+
+      </div>
+
+      <!-- ERROR UI (DELETE) -->
+      <div id="errorUIDel" class="mainContainer">
+
+        <div class="errorContainer">
+          <div class="errorIcon">
+            <svg viewBox="0 0 100 100">
+              <circle class="errorCircle" cy="50" cx="50" r="42"></circle>    
+              <path class="errorCheck" d="M30 30 L70 70 M70 30 L30 70"></path>
+            </svg>
+          </div>
+          <h3 class="errorText">Error Deleting</h3>
+          <div class="messageContainer">
+            <p id="errorMessageContentDel"></p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <script>
+
+      // PULLING MODE FROM HTML DIALOG ----- //
+      const mode = "<?!= mode?>";
+
+      // PICKING WHICH UI TO LOAD ----- //
+      function displayWhichUI(id, message) {
+        document.getElementById("mainUI").style.display = "none";
+        document.getElementById("loadingUI").style.display = "none";
+        document.getElementById("successUI").style.display = "none";
+        document.getElementById("errorUI").style.display = "none";
+        document.getElementById("loadingUIDel").style.display = "none";
+        document.getElementById("successUIDel").style.display = "none";
+        document.getElementById("errorUIDel").style.display = "none";
+
+        if ((id === "successUI" || id === "successUIDel" || id === "errorUI" || id === "errorUIDel") && message) {
+          if (id === "successUI") {
+            document.getElementById("successMessageContent").textContent = message;
+          }
+          if (id === "successUIDel") {
+            document.getElementById("successMessageContentDel").textContent = message;
+          }
+          if (id === "errorUI") {
+            document.getElementById("errorMessageContent").textContent = message;
+          }
+          if (id === "errorUIDel") {
+            document.getElementById("errorMessageContentDel").textContent = message;
+          }
+        }
+
+        document.getElementById(id).style.display = "block";
+      }
+
+      // PICKING WHICH SUB UI TO LOAD (IF THERE ARE TWO MODES) ----- //
+      function displayWhichSubUI(id) {
+        document.getElementById("newRevisionExpense").style.display = "none";
+        document.getElementById("adjustingRevisionExpense").style.display = "none";
+        document.getElementById("deletingRevisionExpense").style.display = "none";
+
+        document.getElementById(id).style.display = "flex";
+      }  
+
+      // HIGHLIGHTER OF CLICKED BUTTON ----- //
+      function buttonHighlighter(whichButton, buttonGroupName) {
+        const buttons = document.querySelectorAll(buttonGroupName);
+        buttons.forEach(button => {button.classList.remove("selected");});
+        whichButton.classList.add("selected");
+      }
+
+      // PULLING DETAILS FOR DROPDOWN AND BUTTONS ----- //
+      function getClientNewRev() {
+        google.script.run.withSuccessHandler(function(clients) {
+          const dropdown = document.getElementById("newRevClient");
+          clients.forEach(function(client) {
+            const option = document.createElement("option");
+            option.value = client[0];
+            option.textContent = client[0];
+            dropdown.appendChild(option);
+          })
+        }).getNonRevisionClients();
+      }
+      function getClientAdjRev() {
+        google.script.run.withSuccessHandler(function(clients) {
+          const dropdown = document.getElementById("adjRevClient");
+          clients.forEach(function(client) {
+            const option = document.createElement("option");
+            option.value = client[0];
+            option.textContent = client[0];
+            dropdown.appendChild(option);
+          })
+        }).getRevisionClients("", "", "", "Yes");
+      }
+      function getClientDelRev() {
+        google.script.run.withSuccessHandler(function(clients) {
+          const checklist = document.getElementById("delRevClient");
+          clients.forEach(function(client) {
+            const button = document.createElement("button");
+            button.value = client[0];
+            button.textContent = client[0];
+            button.onclick = function() {buttonHighlighter(this, '.delRevButtonsContainer button');};
+
+            checklist.appendChild(button);
+          });
+        }).getRevisionClients("", "", "", "Yes");
+      }
+
+      // LOADING WHICH CURRENCY TO INCLUDE ----- //
+      function loadCurrencies() {
+        google.script.run.withSuccessHandler(function(primaryCurrency) {
+          const currencies = document.querySelectorAll(".pCurrency");
+            currencies.forEach(currency => {
+              currency.value = primaryCurrency;
+              currency.textContent = primaryCurrency;
+            })
+        }).getPrimaryCurrency();
+
+        google.script.run.withSuccessHandler(function(secondaryCurrency) {
+          const currencies = document.querySelectorAll(".sCurrency");
+            currencies.forEach(currency => {
+              currency.value = secondaryCurrency;
+              currency.textContent = secondaryCurrency;
+            })
+        }).getSecondaryCurrency();
+      }
+
+      // BUTTON FOR PULLING APP SCRIP FUNCTION ----- //
+      function save() {
+        if (mode === "newRevision") {
+
+          const newRevClient = document.getElementById("newRevClient").value;
+          const newRevAmount = Number(document.getElementById("newRevAmount").value);
+          const newRevCur = document.querySelector(".curencyButtonsNewRev button.selected");
+
+          if (!newRevClient || !newRevAmount || !newRevCur) {
+            displayWhichUI("errorUI", "Please complete the necessary details required for inserting new revision element. This includes the client name, rate type, and the revision details.");
+            return;
+          }
+
+          const newRevCurrency = newRevCur.value;
+          displayWhichUI("loadingUI");
+
+          google.script.run.withSuccessHandler(message => {displayWhichUI("successUI", message);}).withFailureHandler(error => {displayWhichUI("errorUI", error.message);}).newRevExpense(newRevClient, newRevAmount, newRevCurrency);
+
+        } else if (mode === "adjustingRevision") {
+
+          const adjRevClient = document.getElementById("adjRevClient").value;
+          const adjRevAmount = Number(document.getElementById("adjRevAmount").value);
+          const adjRevCur = document.querySelector(".curencyButtonsAdjRev button.selected");
+
+          if (!adjRevClient || !adjRevAmount || !adjRevCur) {
+            displayWhichUI("errorUI", "Please complete the necessary details required for adjusting revision element. This includes the client name, new rate type, and the new details.");
+            return;
+          }
+
+          const adjRevCurrency = adjRevCur.value;
+          displayWhichUI("loadingUI");
+
+          google.script.run.withSuccessHandler(message => {displayWhichUI("successUI", message);}).withFailureHandler(error => {displayWhichUI("errorUI", error.message);}).adjustRevExpense(adjRevClient, adjRevAmount, adjRevCurrency);
+
+        } else if (mode === "deletingRevision") {
+
+          const dRC = document.querySelector(".delRevButtonsContainer button.selected");
+
+          if (!dRC) {
+            displayWhichUI("errorUIDel", "Please complete the necessary details required for deleting a revision element. Choose one from the client list.");
+            return;
+          }
+
+          const delRevClient = dRC.value;
+          displayWhichUI("loadingUIDel");
+
+          google.script.run.withSuccessHandler(message => {displayWhichUI("successUIDel", message);}).withFailureHandler(error => {displayWhichUI("errorUIDel", error.message);}).deletingRevExpense(delRevClient);
+
+        } else return;
+      }
+
+      // DISPLAYING UI ON LOADING OF HTML DIALOG ----- //
+      window.onload = function() {
+        displayWhichUI("mainUI");
+        loadCurrencies();
+
+        if (mode === "newRevision") {
+          displayWhichSubUI("newRevisionExpense");
+          getClientNewRev();
+        }
+        if (mode === "adjustingRevision") {
+          displayWhichSubUI("adjustingRevisionExpense");
+          getClientAdjRev();
+        }
+        if (mode === "deletingRevision") {
+          displayWhichSubUI("deletingRevisionExpense");
+          getClientDelRev();
+        }
+      }
+
+    </script>  
+
+  </body>
+
+
+</html>

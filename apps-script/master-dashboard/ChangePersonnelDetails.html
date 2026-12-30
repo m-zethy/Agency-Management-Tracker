@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <base target="_top">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+
+    .masterContainer { width: 100%; height: 100%; }
+
+    .mainContainer {
+      height: 100%; width: 100%; display: flex; flex-direction: column;
+      overflow-y: auto; scrollbar-width: none;
+    }
+
+    .mainContainer::-webkit-scrollbar { display: none; }
+
+    .modeContainer { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+
+    .sectionContainer, .detailContainer, .regularRateContainer {
+      display: flex; flex-direction: column; gap: 8px; width: 100%;
+      background: #F5F5F5; border-radius: 8px; padding: 10px; box-sizing: border-box;
+    }
+
+    .sectionContainer h3, .regularRateContainer h3 {
+      margin: 0 0 2px 0; font-family: "Google Sans", sans-serif;
+      font-size: 22px; font-weight: 350;
+    }
+
+    .sectionContainer p {
+      margin: 0 0 2px 0; font-family: "Google Sans", sans-serif;
+      font-size: 13px; color: #5F6368;
+    }
+
+    label {
+      font-family: "Google Sans", sans-serif; font-size: 13px; font-weight: 400;
+    }
+
+    input, select {
+      width: 100%; height: 35px; border: none; padding: 0 10px;
+      box-sizing: border-box; border-radius: 3px; font-family: "Google Sans", sans-serif;
+      font-size: 14px; background: white; outline: none;
+    }
+
+    .nameContainer { display: flex; flex-direction: column; gap: 8px; }
+
+    .detailButtons { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+
+    .detailButtons button {
+      height: 35px; background: white; border: 1px solid transparent;
+      border-radius: 5px; font-family: "Google Sans", sans-serif;
+      font-size: 13px; font-weight: 400; color: #111111; cursor: pointer;
+    }
+
+    .detailButtons button:hover { background: #ECF2FC; }
+
+    .detailButtons button.selected {
+      background: #ECF2FC; border: 1px solid #407BDA; color: #407BDA;
+    }
+
+    .optionButtons { display: flex; gap: 4px; }
+
+    .optionButtons button {
+      flex: 1; height: 35px; background: white; border: 1px solid transparent;
+      border-radius: 5px; font-family: "Google Sans", sans-serif;
+      font-size: 13px; font-weight: 400; color: #111111; cursor: pointer;
+    }
+
+    .optionButtons button:hover { background: #ECF2FC; }
+
+    .optionButtons button.selected {
+      background: #ECF2FC; border: 1px solid #407BDA; color: #407BDA;
+    }
+
+    .fieldGroup { display: flex; flex-direction: column; gap: 5px; }
+
+    .contactGrid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+
+    .toggleButton {
+      width: 100%; height: 35px; background: white; border: 1px solid transparent;
+      border-radius: 5px; font-family: "Google Sans", sans-serif;
+      font-size: 13px; font-weight: 400; color: #111111; cursor: pointer;
+    }
+
+    .toggleButton:hover { background: #ECF2FC; }
+
+    .toggleButton.selected {
+      background: #ECF2FC; border: 1px solid #407BDA; color: #407BDA;
+    }
+
+    .amountInput { border-radius: 3px 3px 0 0; }
+
+    .currencyButtons { display: flex; width: 100%; gap: 3px; }
+
+    .currencyButtons button {
+      flex: 1; height: 35px; background: white; border: 1px solid transparent;
+      font-family: "Google Sans", sans-serif; font-size: 13px;
+      font-weight: 400; color: #111111; cursor: pointer;
+    }
+
+    .currencyButtons button:hover { background: #ECF2FC; }
+
+    .currencyButtons button.selected {
+      background: #ECF2FC; border: 1px solid #407BDA; color: #407BDA;
+    }
+
+    .currencyButtons button:first-child { border-radius: 0 0 0 8px; }
+    .currencyButtons button:last-child { border-radius: 0 0 8px 0; }
+
+    .saveContainer {
+      display: flex; justify-content: flex-end; align-items: center;
+      width: 100%; padding-top: 10px; padding-bottom: 5px;
+    }
+
+    #saveButton {
+      width: 110px; height: 40px; border-radius: 50px; color: #407BDA;
+      font-family: "Google Sans", sans-serif; font-size: 14px; font-weight: 450;
+      background: transparent; border: none; cursor: pointer;
+    }
+
+    #saveButton:hover { background-color: #ECF2FC; }
+
+    .loadingContainer, .successContainer, .errorContainer {
+      height: 80%; width: 100%; display: flex; flex-direction: column;
+      gap: 18px; justify-content: center; align-items: center;
+    }
+
+    .loadingContainer h3, .successContainer h3, .errorContainer h3 {
+      margin: 0; font-family: "Google Sans", sans-serif;
+      font-size: 22px; font-weight: 350;
+    }
+
+    .spin {
+      width: 80px; height: 80px; border: 4px solid #ddd;
+      border-top: 4px solid #333; border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .loadingText::after { content: ""; animation: dots 1.5s infinite; }
+
+    @keyframes dots {
+      0% { content: ""; }
+      25% { content: "."; }
+      50% { content: ".."; }
+      75% { content: "..."; }
+      100% { content: ""; }
+    }
+
+    /* REMINDER UI */
+
+    .reminderContainer {
+      height: 80%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      justify-content: center;
+      align-items: center;
+
+      position: relative;
+    }
+
+    .reminderIcon {
+      height: 100px;
+      width: 100px;
+    }
+
+    .reminderIcon svg {
+      height: 100%;
+      width: 100%;
+    }
+
+    .reminderCircle {
+      fill: none;
+      stroke: #F4A261;
+      stroke-width: 4;
+    }
+
+    .reminderExclamation {
+      fill: none;
+      stroke: #F4A261;
+      stroke-width: 4;
+
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .reminderExclamationDot {
+      fill: #F4A261;
+    }
+
+    .reminderContainer h3 {
+      margin: 0;
+      font-family: "Google Sans", sans-serif;
+      font-size: 22px;
+      font-weight: 350;
+    }
+
+    .reminderButtons {
+      position: absolute;
+      bottom: 0;
+
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+
+      width: 100%;
+      padding: 20px;
+      box-sizing:  border-box;
+    }
+
+    .reminderButtons button {
+      width: 110px;
+      height: 40px;
+      border-radius: 50px;
+      color: #407BDA;
+      font-family: "Google Sans", sans-serif;
+      font-size: 14px;
+      font-weight: 450;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .reminderButtons button:hover {
+      background-color: #ECF2FC;
+    }
+
+    .successIcon, .errorIcon { height: 100px; width: 100px; }
+    .successIcon svg, .errorIcon svg { height: 100%; width: 100%; }
+
+    .successCircle { fill: none; stroke: #2E7D32; stroke-width: 4; }
+
+    .successCheck {
+      fill: none; stroke: #2E7D32; stroke-width: 4;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .errorCircle { fill: none; stroke: #D32F2F; stroke-width: 4; }
+
+    .errorCheck {
+      fill: none; stroke: #D32F2F; stroke-width: 4;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .messageContainer { display: flex; padding: 0 25px; box-sizing: border-box; }
+
+    #successMessageContent, #errorMessageContent, #reminderMessageContent {
+      margin: 0; text-align: center; font-family: "Google Sans", sans-serif;
+      font-size: 15px; font-weight: 400; color: #5F6368;
+    }
+  </style>
+</head>
+
+
+<body>
+
+  <div class="masterContainer">
+
+    <!-- MAIN UI -->
+
+    <div id="mainUI" class="mainContainer">
+
+      <!-- OWNER MODE -->
+
+      <form id="ownerMode" class="modeContainer" style="display:none;">
+
+        <div class="nameContainer sectionContainer">
+          <label>Owner Name:</label>
+          <select id="whichOwner">
+            <option value="" selected disabled></option>
+          </select>
+        </div>
+
+
+        <div class="sectionContainer">
+          <h3>Owner Details</h3>
+          <p>Click all details you want to change.</p>
+
+          <div class="detailButtons">
+            <button type="button" value="personnelTypeDetail" onclick="toggleDetail(this)">Personnel Type</button>
+            <button type="button" value="departmentDetail" onclick="toggleDetail(this)">Department</button>
+            <button type="button" value="positionDetail" onclick="toggleDetail(this)">Position</button>
+            <button type="button" value="clientAcquisitionDetail" onclick="toggleDetail(this)">Client Acquisition</button>
+            <button type="button" value="statusDetail" onclick="toggleDetail(this)">Status</button>
+            <button type="button" value="contactDetail" onclick="toggleDetail(this)">Contact Info</button>
+          </div>
+        </div>
+
+
+        <div id="personnelTypeDetail" class="detailContainer" style="display:none;">
+          <label>New Personnel Type:</label>
+
+          <div class="optionButtons personnelTypeButtons">
+            <button type="button" value="Owner" onclick="selectButton(this, '.personnelTypeButtons button')">Owner</button>
+            <button type="button" value="Employee" onclick="selectButton(this, '.personnelTypeButtons button')">Employee</button>
+          </div>
+        </div>
+
+
+        <div id="departmentDetail" class="detailContainer" style="display:none;">
+          <label>New Department:</label>
+
+          <select id="department">
+            <option value="" selected disabled></option>
+            <option value="Executive">Executive Department</option>
+            <option value="Management">Managerial Department</option>
+            <option value="Production">Production Department</option>
+          </select>
+        </div>
+
+
+        <div id="positionDetail" class="detailContainer" style="display:none;">
+          <label>New Position:</label>
+
+          <input list="suggestedPositions" id="position" placeholder="Type or select position (optional)...">
+
+          <datalist id="suggestedPositions">
+            <option value="CEO">
+            <option value="CFO">
+            <option value="COO">
+            <option value="Manager">
+            <option value="Project Manager">
+            <option value="Account Manager">
+            <option value="Video Editor">
+            <option value="Video Strategist">
+            <option value="Designer">
+          </datalist>
+        </div>
+
+
+        <div id="clientAcquisitionDetail" class="detailContainer" style="display:none;">
+          <label>Client Acquirer:</label>
+          <button type="button" id="clientAcquisitionButton" class="toggleButton" value="" onclick="toggleClientAcquisition(this)">Click for [YES]</button>
+        </div>
+
+
+        <div id="statusDetail" class="detailContainer" style="display:none;">
+          <label>New Status:</label>
+
+          <select id="status">
+            <option value="" selected disabled></option>
+            <option value="Active">Active</option>
+            <option value="Paused">Paused</option>
+            <option value="Archived">Archived</option>
+            <option value="Deleted">Deleted</option>
+          </select>
+        </div>
+
+
+        <div id="contactDetail" class="detailContainer" style="display:none;">
+          <label>New Contact Information:</label>
+
+          <div class="contactGrid">
+
+            <div class="fieldGroup">
+              <label for="phoneNumber">Phone Number:</label>
+              <input type="text" id="phoneNumber">
+            </div>
+
+            <div class="fieldGroup">
+              <label for="emailAddress">Email Address:</label>
+              <input type="text" id="emailAddress">
+            </div>
+
+          </div>
+        </div>
+
+      </form>
+
+
+      <!-- EMPLOYEE MODE -->
+
+      <form id="employeeMode" class="modeContainer" style="display:none;">
+
+        <div class="nameContainer sectionContainer">
+          <label>Employee Name:</label>
+
+          <select id="whichEmployee">
+            <option value="" selected disabled></option>
+          </select>
+        </div>
+
+
+        <div class="sectionContainer">
+          <h3>Employee Details</h3>
+          <p>Click all details you want to change.</p>
+
+          <div class="detailButtons">
+            <button type="button" value="employeePersonnelTypeDetail" onclick="toggleDetail(this)">Personnel Type</button>
+            <button type="button" value="employeeDepartmentDetail" onclick="toggleDetail(this)">Department</button>
+            <button type="button" value="employeePositionDetail" onclick="toggleDetail(this)">Position</button>
+            <button type="button" value="employeeClientAcquisitionDetail" onclick="toggleDetail(this)">Client Acquisition</button>
+            <button type="button" value="employeeStatusDetail" onclick="toggleDetail(this)">Status</button>
+            <button type="button" value="employmentDetail" onclick="toggleDetail(this)">Employment</button>
+            <button type="button" value="employeeContactDetail" onclick="toggleDetail(this)">Contact Info</button>
+          </div>
+        </div>
+
+
+        <div id="employeePersonnelTypeDetail" class="detailContainer" style="display:none;">
+          <label>New Personnel Type:</label>
+
+          <div class="optionButtons employeePersonnelTypeButtons">
+            <button type="button" value="Owner" onclick="selectButton(this, '.employeePersonnelTypeButtons button')">Owner</button>
+            <button type="button" value="Employee" onclick="selectButton(this, '.employeePersonnelTypeButtons button')">Employee</button>
+          </div>
+        </div>
+
+
+        <div id="employeeDepartmentDetail" class="detailContainer" style="display:none;">
+          <label>New Department:</label>
+
+          <select id="employeeDepartment">
+            <option value="" selected disabled></option>
+            <option value="Executive">Executive Department</option>
+            <option value="Management">Managerial Department</option>
+            <option value="Production">Production Department</option>
+          </select>
+        </div>
+
+
+        <div id="employeePositionDetail" class="detailContainer" style="display:none;">
+          <label>New Position:</label>
+
+          <input list="employeeSuggestedPositions" id="employeePosition" placeholder="Type or select position (optional)...">
+
+          <datalist id="employeeSuggestedPositions">
+            <option value="CEO">
+            <option value="CFO">
+            <option value="COO">
+            <option value="Manager">
+            <option value="Project Manager">
+            <option value="Account Manager">
+            <option value="Video Editor">
+            <option value="Video Strategist">
+            <option value="Designer">
+          </datalist>
+        </div>
+
+
+        <div id="employeeClientAcquisitionDetail" class="detailContainer" style="display:none;">
+          <label>Client Acquirer:</label>
+          <button type="button" id="employeeClientAcquisitionButton" class="toggleButton" value="" onclick="toggleClientAcquisition(this)">Click for [YES]</button>
+        </div>
+
+
+        <div id="employeeStatusDetail" class="detailContainer" style="display:none;">
+          <label>New Status:</label>
+
+          <select id="employeeStatus">
+            <option value="" selected disabled></option>
+            <option value="Active">Active</option>
+            <option value="Paused">Paused</option>
+            <option value="Archived">Archived</option>
+            <option value="Deleted">Deleted</option>
+          </select>
+        </div>
+
+
+        <div id="employmentDetail" class="detailContainer" style="display:none;">
+          <label>New Employment Type:</label>
+
+          <select id="employment" onchange="handleEmploymentChange(this)">
+            <option value="" selected disabled></option>
+            <option value="Regular">Regular</option>
+            <option value="Contractual">Contractual</option>
+            <option value="Trainee">Trainee</option>
+          </select>
+        </div>
+
+
+        <div id="regularRateDetail" class="regularRateContainer" style="display:none;">
+          <h3>Regular Employee Details</h3>
+
+          <div class="fieldGroup">
+            <label for="rateType">Employee Rate Type:</label>
+
+            <select id="rateType">
+              <option value="" selected disabled></option>
+              <option value="Monthly Rate">Monthly Rate</option>
+              <option value="Daily Rate">Daily Rate</option>
+              <option value="Hourly Rate">Hourly Rate</option>
+            </select>
+          </div>
+
+
+          <div class="fieldGroup">
+            <label for="amount">Amount:</label>
+
+            <input type="text" id="amount" class="amountInput">
+
+            <div class="currencyButtons">
+              <button type="button" class="primaryCurrency" value="" onclick="selectButton(this, '.currencyButtons button')"></button>
+              <button type="button" class="secondaryCurrency" value="" onclick="selectButton(this, '.currencyButtons button')"></button>
+            </div>
+          </div>
+        </div>
+
+
+        <div id="employeeContactDetail" class="detailContainer" style="display:none;">
+          <label>Contact Information:</label>
+
+          <div class="contactGrid">
+
+            <div class="fieldGroup">
+              <label for="employeePhoneNumber">Phone Number:</label>
+              <input type="text" id="employeePhoneNumber">
+            </div>
+
+            <div class="fieldGroup">
+              <label for="employeeEmailAddress">Email Address:</label>
+              <input type="text" id="employeeEmailAddress">
+            </div>
+
+          </div>
+        </div>
+
+      </form>
+
+
+      <!-- SAVE -->
+
+      <div class="saveContainer">
+        <button id="saveButton" onclick="save()">SAVE</button>
+      </div>
+
+    </div>
+
+
+    <!-- LOADING UI -->
+
+    <div id="loadingUI" class="mainContainer" style="display:none;">
+      <div class="loadingContainer">
+        <div class="spin"></div>
+        <h3 class="loadingText">Saving Changes<span class="dots"></span></h3>
+      </div>
+    </div>
+
+
+    <!-- SUCCESS UI -->
+
+    <div id="successUI" class="mainContainer" style="display:none;">
+      <div class="successContainer">
+
+        <div class="successIcon">
+          <svg viewBox="0 0 100 100">
+            <circle class="successCircle" cy="50" cx="50" r="42"></circle>
+            <path class="successCheck" d="M30 52 L43 65 L70 37"></path>
+          </svg>
+        </div>
+
+        <h3>Saved Successfully</h3>
+
+        <div class="messageContainer">
+          <p id="successMessageContent"></p>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ERROR UI -->
+
+    <div id="errorUI" class="mainContainer" style="display:none;">
+      <div class="errorContainer">
+
+        <div class="errorIcon">
+          <svg viewBox="0 0 100 100">
+            <circle class="errorCircle" cy="50" cx="50" r="42"></circle>
+            <path class="errorCheck" d="M30 30 L70 70 M70 30 L30 70"></path>
+          </svg>
+        </div>
+
+        <h3>Error Saving</h3>
+
+        <div class="messageContainer">
+          <p id="errorMessageContent"></p>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- REMINDER UI -->
+
+      <div id="reminderUI" class="mainContainer" style="display:none;">
+
+        <div class="reminderContainer">
+          <div class="reminderIcon">
+            <svg viewBox="0 0 100 100">
+              <circle class="reminderCircle" cy="50" cx="50" r="42"></circle>    
+              <path class="reminderExclamation" d="M50 25 L50 60"></path>
+              <circle class="reminderExclamationDot" cx="50" cy="72" r="3"></circle>
+            </svg>
+          </div>
+          <h3>WARNING: Deletion</h3>
+          <div class="messageContainer">
+            <p id="reminderMessageContent"></p>
+          </div>
+        </div>
+
+        <div class="reminderButtons">
+          <button type="button" onclick="backtoForm()">BACK</button>
+          <button type="button" onclick="continueDeletion()">CONTINUE</button>
+        </div>
+
+      </div>
+
+  </div>
+
+
+  <script>
+
+    const mode = "<?!= mode ?>";
+    let finalName = "";
+
+
+    /* =======================================================
+       INITIALIZATION
+       ======================================================= */
+
+    window.onload = function() {
+      finalName = "";
+      displayWhichUI("mainUI");
+
+      const modeUpper = mode.toUpperCase();
+
+      if (modeUpper === "OWNER") {
+        displayModeContainer("ownerMode");
+        getOwnerList();
+      } else if (modeUpper === "EMPLOYEE") {
+        displayModeContainer("employeeMode");
+        getEmployeeList();
+        loadCurrencies();
+      }
+    };
+
+
+    /* =======================================================
+       MAIN UI
+       ======================================================= */
+
+    function displayWhichUI(id, message) {
+      document.getElementById("mainUI").style.display = "none";
+      document.getElementById("loadingUI").style.display = "none";
+      document.getElementById("successUI").style.display = "none";
+      document.getElementById("errorUI").style.display = "none";
+      document.getElementById("reminderUI").style.display = "none";
+
+      if ((id === "errorUI" || id === "successUI" || id === "reminderUI") && message) {
+        if (id === "errorUI") document.getElementById("errorMessageContent").textContent = message;
+        if (id === "successUI") document.getElementById("successMessageContent").textContent = message;
+        if (id === "reminderUI") document.getElementById("reminderMessageContent").textContent = message;
+      }
+
+      document.getElementById(id).style.display = "block";
+    }
+
+
+    /* =======================================================
+       MODE CONTAINER
+       ======================================================= */
+
+    function displayModeContainer(id) {
+      document.getElementById("ownerMode").style.display = "none";
+      document.getElementById("employeeMode").style.display = "none";
+      document.getElementById(id).style.display = "flex";
+    }
+
+
+    /* =======================================================
+       DETAIL ACTIVATION / DEACTIVATION
+       ======================================================= */
+
+    function toggleDetail(button) {
+      const detail = document.getElementById(button.value);
+      const isActive = button.classList.contains("selected");
+
+      if (isActive) {
+        button.classList.remove("selected");
+        detail.style.display = "none";
+        clearDetail(detail);
+        return;
+      }
+
+      button.classList.add("selected");
+      detail.style.display = "flex";
+    }
+
+
+    /* =======================================================
+       CLEAR DETAIL
+       ======================================================= */
+
+    function clearDetail(detail) {
+      detail.querySelectorAll("input, select").forEach(element => { element.value = ""; });
+
+      detail.querySelectorAll("button.selected").forEach(button => {
+        button.classList.remove("selected");
+      });
+
+      const acquisitionButton = detail.querySelector(".toggleButton");
+
+      if (acquisitionButton) {
+        acquisitionButton.textContent = "No";
+        acquisitionButton.value = "";
+      }
+
+      if (detail.id === "employmentDetail") {
+        const regularRate = document.getElementById("regularRateDetail");
+        regularRate.style.display = "none";
+        clearDetail(regularRate);
+      }
+    }
+
+
+    /* =======================================================
+       SELECT ONE BUTTON
+       ======================================================= */
+
+    function selectButton(button, group) {
+      document.querySelectorAll(group).forEach(item => { item.classList.remove("selected"); });
+      button.classList.add("selected");
+    }
+
+
+    /* =======================================================
+       CLIENT ACQUISITION
+       ======================================================= */
+
+    function toggleClientAcquisition(button) {
+      if (button.classList.contains("selected")) {
+        button.classList.remove("selected");
+        button.textContent = "Click for [YES]";
+        button.value = "";
+      } else {
+        button.classList.add("selected");
+        button.textContent = "Click for [YES]";
+        button.value = "Yes";
+      }
+    }
+
+
+    /* =======================================================
+       EMPLOYMENT
+       ======================================================= */
+
+    function handleEmploymentChange(select) {
+      const regularRate = document.getElementById("regularRateDetail");
+
+      if (select.value === "Regular") {
+        regularRate.style.display = "flex";
+      } else {
+        regularRate.style.display = "none";
+        clearDetail(regularRate);
+      }
+    }
+
+
+    /* =======================================================
+       CURRENCIES
+       ======================================================= */
+
+    function loadCurrencies() {
+      google.script.run.withSuccessHandler(function(primaryCurrency) {
+        document.querySelectorAll(".primaryCurrency").forEach(currency => {
+          currency.value = primaryCurrency;
+          currency.textContent = primaryCurrency;
+        });
+      }).getPrimaryCurrency();
+
+      google.script.run.withSuccessHandler(function(secondaryCurrency) {
+        document.querySelectorAll(".secondaryCurrency").forEach(currency => {
+          currency.value = secondaryCurrency;
+          currency.textContent = secondaryCurrency;
+        });
+      }).getSecondaryCurrency();
+    }
+
+
+    /* =======================================================
+       OWNER LIST
+       ======================================================= */
+
+    function getOwnerList() {
+      google.script.run.withSuccessHandler(function(owners) {
+        const dropdown = document.getElementById("whichOwner");
+
+        owners.forEach(function(owner) {
+          const option = document.createElement("option");
+          option.value = owner[0];
+          option.textContent = owner[0];
+          dropdown.appendChild(option);
+        });
+
+      }).getPersonnels("owner");
+    }
+
+
+    /* =======================================================
+       EMPLOYEE LIST
+       ======================================================= */
+
+    function getEmployeeList() {
+      google.script.run.withSuccessHandler(function(employees) {
+        const dropdown = document.getElementById("whichEmployee");
+
+        employees.forEach(function(employee) {
+          const option = document.createElement("option");
+          option.value = employee[0];
+          option.textContent = employee[0];
+          dropdown.appendChild(option);
+        });
+
+      }).getPersonnels("employee");
+    }
+
+
+    /* =======================================================
+       VALIDATION
+       ======================================================= */
+
+    function hasActiveDetail(container) {
+      return container.querySelector(".detailButtons button.selected") !== null;
+    }
+
+    function hasValue(value) {
+      return value.trim() !== "";
+    }
+
+    function validateContact(detailId) {
+      const detail = document.getElementById(detailId);
+      const inputs = detail.querySelectorAll("input");
+      return hasValue(inputs[0].value) || hasValue(inputs[1].value);
+    }
+
+    function validateRegularDetails() {
+      const rateType = document.getElementById("rateType").value;
+      const currency = document.querySelector("#regularRateDetail .currencyButtons button.selected");
+      const amount = document.getElementById("amount").value;
+
+      return hasValue(rateType) && currency && hasValue(amount);
+    }
+    
+
+    /* =======================================================
+       BACK TO FORM
+       ======================================================= */
+
+    function backtoForm() {
+      
+      finalName = "";
+
+      const modeUpper = mode.toUpperCase();
+
+      let modeA = "";
+      if (modeUpper === "OWNER") {
+        modeA = "ownerMode";
+      } else if (modeUpper === "EMPLOYEE") {
+        modeA = "employeeMode";
+      } else return;
+
+      const htmlMode = document.getElementById(modeA);
+
+      htmlMode.reset();
+
+      htmlMode.querySelectorAll(".detailButtons button").forEach(button => button.classList.remove("selected"));
+      htmlMode.querySelectorAll(".optionButtons button").forEach(button => button.classList.remove("selected"));
+      htmlMode.querySelectorAll(".toggleButton").forEach(button => button.classList.remove("selected"));
+      htmlMode.querySelectorAll(".detailContainer").forEach(container => container.style.display = "none");
+
+      displayWhichUI("mainUI");
+
+      if (modeUpper === "OWNER") {
+        displayModeContainer("ownerMode");
+      } else if (modeUpper === "EMPLOYEE") {
+        htmlMode.querySelector("#regularRateDetail").style.display = "none";
+        htmlMode.querySelectorAll(".currencyButtons button").forEach(button => button.classList.remove("selected"));
+        displayModeContainer("employeeMode");
+      }
+
+    }
+
+
+    /* =======================================================
+       CONTINUE AFTER REMINDER
+       ======================================================= */
+
+    function continueDeletion() {
+      
+      displayWhichUI("loadingUI");
+
+      google.script.run
+        .withSuccessHandler(message => {
+          displayWhichUI("successUI", message);
+        })
+        .withFailureHandler(error => {
+          displayWhichUI("errorUI", error.message);
+        })
+        .changingClientDetails(
+          finalName,
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "Deleted",
+          "",
+          "",
+          "",
+          ""
+        );
+
+    }
+
+
+    /* =======================================================
+       SAVE
+       ======================================================= */
+
+    function save() {
+
+      let name = "", personnelType = "", department = "", position = "";
+      let clientAcquisition = "", phoneNumber = "", emailAddress = "";
+      let status = "", employment = "", rateType = "", currency = "", amount = "";
+
+      const modeUpper = mode.toUpperCase();
+
+
+      /* =====================================================
+         OWNER
+         ===================================================== */
+
+      if (modeUpper === "OWNER") {
+
+        const ownerMode = document.getElementById("ownerMode");
+
+        name = document.getElementById("whichOwner").value;
+
+        if (!name) {
+          displayWhichUI("errorUI", "Please select a Personnel (Owner).");
+          return;
+        }
+
+        finalName = name;
+
+        if (!hasActiveDetail(ownerMode)) {
+          displayWhichUI("errorUI", "Please select at least one detail you want to change.");
+          return;
+        }
+
+        const personnelTypeButton = document.querySelector("#personnelTypeDetail .optionButtons button.selected");
+        personnelType = personnelTypeButton ? personnelTypeButton.value : "";
+
+        status = document.getElementById("status").value;
+        if (String(status).toUpperCase().trim() === "DELETED") {
+          displayWhichUI("reminderUI", "You are about to delete a Personnel (Owner) data. You cannot recover this data after deletion. Do you still want to continue?");
+          return;
+        }
+
+        department = document.getElementById("department").value;
+        position = document.getElementById("position").value;
+        clientAcquisition = document.getElementById("clientAcquisitionButton").value;
+        phoneNumber = document.getElementById("phoneNumber").value;
+        emailAddress = document.getElementById("emailAddress").value;
+
+
+        if (ownerMode.querySelector('[value="personnelTypeDetail"].selected') && !personnelType) {
+          displayWhichUI("errorUI", "Please provide a Personnel Type.");
+          return;
+        }
+
+        if (ownerMode.querySelector('[value="departmentDetail"].selected') && !hasValue(department)) {
+          displayWhichUI("errorUI", "Please provide a Department.");
+          return;
+        }
+
+        if (ownerMode.querySelector('[value="positionDetail"].selected') && !hasValue(position)) {
+          displayWhichUI("errorUI", "Please provide a Position.");
+          return;
+        }
+
+        if (ownerMode.querySelector('[value="clientAcquisitionDetail"].selected') && !hasValue(clientAcquisition)) {
+          displayWhichUI("errorUI", "Please provide the Client Acquisition value.");
+          return;
+        }
+
+        if (ownerMode.querySelector('[value="statusDetail"].selected') && !hasValue(status)) {
+          displayWhichUI("errorUI", "Please provide a Status.");
+          return;
+        }
+
+        if (ownerMode.querySelector('[value="contactDetail"].selected') && !validateContact("contactDetail")) {
+          displayWhichUI("errorUI", "Please provide a Phone Number or Email Address.");
+          return;
+        }
+
+      }
+
+
+      /* =====================================================
+         EMPLOYEE
+         ===================================================== */
+
+      else if (modeUpper === "EMPLOYEE") {
+
+        const employeeMode = document.getElementById("employeeMode");
+        
+        name = document.getElementById("whichEmployee").value;
+
+        if (!name) {
+          displayWhichUI("errorUI", "Please select a Personnel (Owner).");
+          return;
+        }
+
+        finalName = name;
+
+        if (!hasActiveDetail(employeeMode)) {
+          displayWhichUI("errorUI", "Please select at least one detail you want to change.");
+          return;
+        }
+
+        const personnelTypeButton = document.querySelector("#employeePersonnelTypeDetail .optionButtons button.selected");
+        personnelType = personnelTypeButton ? personnelTypeButton.value : "";
+
+        status = document.getElementById("employeeStatus").value;
+        if (String(status).toUpperCase().trim() === "DELETED") {
+          displayWhichUI("reminderUI", "You are about to delete a Personnel (Employee) data. You cannot recover this data after deletion. Do you still want to continue?");
+          return;
+        }
+
+        department = document.getElementById("employeeDepartment").value;
+        position = document.getElementById("employeePosition").value;
+        clientAcquisition = document.getElementById("employeeClientAcquisitionButton").value;
+        employment = document.getElementById("employment").value;
+        phoneNumber = document.getElementById("employeePhoneNumber").value;
+        emailAddress = document.getElementById("employeeEmailAddress").value;
+
+
+        if (employeeMode.querySelector('[value="employeePersonnelTypeDetail"].selected') && !personnelType) {
+          displayWhichUI("errorUI", "Please provide a Personnel Type.");
+          return;
+        }
+
+        if (employeeMode.querySelector('[value="employeeDepartmentDetail"].selected') && !hasValue(department)) {
+          displayWhichUI("errorUI", "Please provide a Department.");
+          return;
+        }
+
+        if (employeeMode.querySelector('[value="employeePositionDetail"].selected') && !hasValue(position)) {
+          displayWhichUI("errorUI", "Please provide a Position.");
+          return;
+        }
+
+        if (employeeMode.querySelector('[value="employeeClientAcquisitionDetail"].selected') && !hasValue(clientAcquisition)) {
+          displayWhichUI("errorUI", "Please provide the Client Acquisition value.");
+          return;
+        }
+
+        if (employeeMode.querySelector('[value="employeeStatusDetail"].selected') && !hasValue(status)) {
+          displayWhichUI("errorUI", "Please provide a Status.");
+          return;
+        }
+
+        if (employeeMode.querySelector('[value="employmentDetail"].selected') && !hasValue(employment)) {
+          displayWhichUI("errorUI", "Please provide an Employment Type.");
+          return;
+        }
+
+        if (employeeMode.querySelector('[value="employeeContactDetail"].selected') && !validateContact("employeeContactDetail")) {
+          displayWhichUI("errorUI", "Please provide a Phone Number or Email Address.");
+          return;
+        }
+
+
+        if (employment === "Regular") {
+
+          rateType = document.getElementById("rateType").value;
+
+          const selectedCurrency = document.querySelector("#regularRateDetail .currencyButtons button.selected");
+          currency = selectedCurrency ? selectedCurrency.value : "";
+
+          amount = document.getElementById("amount").value;
+
+
+          if (!validateRegularDetails()) {
+            displayWhichUI("errorUI", "Please complete the Regular Employee Details.");
+            return;
+          }
+        }
+
+      }
+
+
+      else {
+        return;
+      }
+
+
+      /* =====================================================
+         SEND TO APPS SCRIPT
+         ===================================================== */
+
+      displayWhichUI("loadingUI");
+
+      google.script.run
+        .withSuccessHandler(message => { displayWhichUI("successUI", message); })
+        .withFailureHandler(error => { displayWhichUI("errorUI", error.message); })
+        .changingPersonnelDetails(
+          name,
+          personnelType,
+          department,
+          position,
+          clientAcquisition,
+          phoneNumber,
+          emailAddress,
+          status,
+          employment,
+          rateType,
+          currency,
+          amount
+        );
+    }
+
+  </script>
+
+</body>
+</html>

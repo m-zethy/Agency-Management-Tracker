@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html>
+
+
+  <head>
+
+    <link href="https://fonts.googleapis.com/css2?family=Google Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- WHOLE HTML DIALOG CONTAINER (WHDC) -->
+    <style>
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .masterContainer {
+        width: 100%;
+        height: 100%;
+      }
+
+    </style>
+
+    <!-- OTHER UI CONTAINER (OUC) - PARENT: WHDC -->
+    <style>
+
+      .mainContainer {
+        height: 100%;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+      .mainContainer::-webkit-scrollbar {
+        display: none;
+      }      
+
+      /* MODES UI */
+      .modeContainer {
+        display: flex;
+        flex-direction: column;
+        
+        gap: 8px;
+        width: 100%;
+      }
+
+      /* SAVE BUTTON */
+      .saveContainer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+
+        width: 100%;
+        padding-top: 18px;
+      }
+      #saveButton {
+        width: 110px;
+        height: 40px;
+        border-radius: 50px;
+        color: #407BDA;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 450;
+
+        background: transparent;
+        border: none;
+      }
+      #saveButton:hover {
+        background-color: #ECF2FC;
+      }
+
+      /* LOADING UI */
+      .loadingContainer {
+        height: 80%;
+        width: 100%;
+
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+
+        justify-content: center;
+        align-items: center;
+      }
+      .loadingContainer h3 {
+        margin: 0;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 22px;
+        font-weight: 350;
+      }
+      .spin {
+        width: 80px;
+        height: 80px;
+        border: 4px solid #ddd;
+        border-top: 4px solid #333;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .loadingText::after {
+        content: "";
+        animation: dots 1.5s infinite;
+      }
+      @keyframes dots {
+        0% {content: ""}
+        25% {content: "."}
+        50% {content: ".."}
+        75% {content: "..."}
+        100% {content: ""}
+      }
+
+      /* SUCCESS UI */
+      .successContainer {
+        height: 80%;
+        width: 100%;
+
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+
+        justify-content: center;
+        align-items: center;
+      }
+      .successIcon {
+        height: 100px;
+        width: 100px;
+      }
+      .successIcon svg {
+        height: 100%;
+        width: 100%;
+      }
+      .successCircle {
+        fill: none;
+        stroke: #2E7D32;
+        stroke-width: 4;
+      }
+      .successCheck {
+        fill: none;
+        stroke: #2E7D32;
+        stroke-width: 4;
+
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .successContainer h3 {
+        margin: 0;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 22px;
+        font-weight: 350;
+      }
+
+      /* ERROR UI */
+      .errorContainer {
+        height: 80%;
+        width: 100%;
+
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+
+        justify-content: center;
+        align-items: center;
+      }
+      .errorIcon {
+        height: 100px;
+        width: 100px;
+      }
+      .errorIcon svg {
+        height: 100%;
+        width: 100%;
+      }
+      .errorCircle {
+        fill: none;
+        stroke: #D32F2F;
+        stroke-width: 4;
+      }
+      .errorCheck {
+        fill: none;
+        stroke: #D32F2F;
+        stroke-width: 4;
+
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .errorContainer h3 {
+        margin: 0;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 22px;
+        font-weight: 350;
+      }
+      .messageContainer {
+        display: flex;
+        padding: 0 25px 0 25px;
+        box-sizing: border-box;
+      }
+      #successMessageContent,
+      #errorMessageContent {
+        margin: 0;
+        text-align: center;
+        font-family: "Google Sans", sans-serif;
+        font-size: 15px;
+        font-weight: 400;
+        color: #5F6368;
+      }
+
+      /* GENERATE BUTTON */
+      .recordContainer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+
+        width: 100%;
+        padding-top: 10px;
+      }
+      #recordButton {
+        width: 110px;
+        height: 40px;
+        border-radius: 50px;
+        color: #407BDA;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 450;
+
+        background: transparent;
+        border: none;
+      }
+      #recordButton:hover {
+        background-color: #ECF2FC;
+      }
+
+    </style>
+
+    <!-- MODE UI CONTAINER (MUC) - PARENT: OUC -->
+    <style>
+
+      .detailContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        background: #F5F5F5;
+        border-radius: 8px 8px 8px 8px;
+
+        padding: 10px 10px;
+        box-sizing: border-box;
+      }
+      .detailContainer label {
+        font-family: "Google Sans", sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+      }
+      .detailContainer select {
+        border: none;
+        height: 30px;
+        padding: 0 10px;
+        box-sizing: border-box;
+        border-radius: 3px;
+      }
+      
+      .amountContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        background: #F5F5F5;
+        border-radius: 8px 8px 8px 8px;
+
+        padding: 10px 10px;
+        box-sizing: border-box;
+      }
+      .amountContainer label {
+        font-family: "Google Sans", sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+        margin-bottom: 4px;
+      }
+      .amountContainer input {
+        border: none;
+        height: 30px;
+        padding: 0 10px;
+        box-sizing: border-box;
+        border-radius: 3px 3px 0 0;
+      }
+      .currencyButtons {
+        box-sizing: border-box;
+        display: flex;
+        width: 100%;
+        gap: 3px;
+      }
+      .currencyButtons button {
+        flex: 1;
+        height: 35px;
+
+        background: white;
+        border: transparent;
+
+        font-family: "Google Sans", sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+        color: #111111;
+      }
+      .currencyButtons button:hover {
+        background: #ECF2FC;
+      }
+      .currencyButtons button.selected {
+        background: #ECF2FC;
+        border: 1px solid #407BDA;
+        color: #407BDA;
+      }
+      .currencyButtons button:first-child {
+        border-radius: 0 0 0 8px;
+      }
+      .currencyButtons button:last-child {
+        border-radius: 0 0 8px 0;
+      }
+
+    </style>  
+
+  </head>
+
+  
+  <body>
+
+    <!-- MASTER DIALOG -->
+    <div class="masterContainer">
+
+      <!-- MAIN UI -->
+      <div id="mainUI" class="mainContainer">
+
+        <div id="clientRevenue" class="modeContainer">
+
+          <div class="detailContainer">
+            <label>Choose Client: </label>
+            <select id="whichClient">
+              <option value="" selected disabled></option> 
+            </select>
+          </div>  
+
+          <div class="detailContainer">
+            <label>New Rate Type: </label>
+            <select id="newClientRateType">
+              <option value="" selected disabled></option>
+              <option>Monthly Rate</option>
+              <option>Daily Rate</option>
+              <option>Hourly Rate</option>
+              <option>Per Minute</option>
+              <option>Per Item</option>
+            </select>
+          </div>  
+
+          <div class="amountContainer">
+            <label>Amount: </label>
+            <input type="number" id="newClientAmount">
+            <div class="currencyButtons curencyButtonsClient">
+              <button class="pCurrency" onclick="buttonHighlighter(this, '.curencyButtonsClient button')"></button>
+              <button class="sCurrency" onclick="buttonHighlighter(this, '.curencyButtonsClient button')"></button>
+            </div>
+          </div>  
+
+        </div> 
+
+        <div id="employeeExpense" class="modeContainer">
+      
+          <div class="detailContainer">
+            <label>Choose Client: </label>
+            <select id="whichEmployee">
+              <option value="" selected disabled></option> 
+            </select>
+          </div>
+
+          <div class="detailContainer">
+            <label>New Rate Type: </label>
+            <select id="newEmployeeRateType">
+              <option value="" selected disabled></option>
+              <option>Per Minute</option>
+              <option>Per Item</option>
+            </select>
+          </div>
+
+          <div class="amountContainer">
+            <label>Amount: </label>
+            <input type="number" id="newEmployeeAmount">
+            <div class="currencyButtons curencyButtonsEmployee">
+              <button class="pCurrency" onclick="buttonHighlighter(this, '.curencyButtonsEmployee button')"></button>
+              <button class="sCurrency" onclick="buttonHighlighter(this, '.curencyButtonsEmployee button')"></button>
+            </div>
+          </div>
+
+        </div>
+
+        <div id="regularExpense" class="modeContainer">
+      
+          <div class="detailContainer">
+            <label>Choose Employee: </label>
+            <select id="regularEmployee">
+              <option value="" selected disabled></option> 
+            </select>
+          </div>
+
+          <div class="detailContainer">
+            <label>New Rate Type: </label>
+            <select id="regularEmployeeRateType">
+              <option value="" selected disabled></option>
+              <option>Monthly Rate</option>
+              <option>Daily Rate</option>
+              <option>Hourly Rate</option>
+            </select>
+          </div>
+
+          <div class="amountContainer">
+            <label>Amount: </label>
+            <input type="number" id="regularEmployeeAmount">
+            <div class="currencyButtons curencyButtonsRegular">
+              <button class="pCurrency" onclick="buttonHighlighter(this, '.curencyButtonsRegular button')"></button>
+              <button class="sCurrency" onclick="buttonHighlighter(this, '.curencyButtonsRegular button')"></button>
+            </div>
+          </div>
+
+      </div> 
+
+      <div class="saveContainer">
+        <button id="saveButton" onclick="save()">Save</button>
+      </div>  
+
+      </div>  
+
+      <!-- LOADING UI -->
+      <div id="loadingUI" class="mainContainer">
+
+        <div class="loadingContainer">
+          <div class="spin"></div>
+          <h3 class="loadingText">Saving Adjustments<span class="dots"></span></h3>
+        </div>
+
+      </div>
+
+      <!-- SUCCESS UI -->
+      <div id="successUI" class="mainContainer">
+
+        <div class="successContainer">
+          <div class="successIcon">
+            <svg viewBox="0 0 100 100">
+              <circle class="successCircle" cy="50" cx="50" r="42"></circle>    
+              <path class="successCheck" d="M30 52 L43 65 L70 37"></path>
+            </svg>
+          </div>
+          <h3 class="successText">Saved Successfully</h3>
+          <div class="messageContainer">
+            <p id="successMessageContent"></p>
+          </div>
+        </div>  
+
+      </div>
+
+      <!-- ERROR UI -->
+      <div id="errorUI" class="mainContainer">
+
+        <div class="errorContainer">
+          <div class="errorIcon">
+            <svg viewBox="0 0 100 100">
+              <circle class="errorCircle" cy="50" cx="50" r="42"></circle>    
+              <path class="errorCheck" d="M30 30 L70 70 M70 30 L30 70"></path>
+            </svg>
+          </div>
+          <h3 class="errorText">Error Saving</h3>
+          <div class="messageContainer">
+            <p id="errorMessageContent"></p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <script>
+      
+      // PULLING MODE FROM HTML DIALOG ----- //
+      const mode = "<?!= mode?>";
+
+      // DISPLAYING UI ON LOADING OF HTML DIALOG ----- //
+      window.onload = function() {
+        displayWhichUI("mainUI");
+        loadCurrencies();
+
+        if (mode === "Client") {
+          displayWhichSubUI("clientRevenue");
+          getClientList();
+        }
+        if (mode === "Employee") {
+          displayWhichSubUI("employeeExpense");
+          getEmployeeList();
+        }
+        if (mode === "Regular") {
+          displayWhichSubUI("regularExpense");
+          getRegEmployeeList();
+        }
+      }
+
+      // PICKING WHICH UI TO LOAD ----- //
+      function displayWhichUI(id, message) {
+        document.getElementById("mainUI").style.display = "none";
+        document.getElementById("loadingUI").style.display = "none";
+        document.getElementById("successUI").style.display = "none";
+        document.getElementById("errorUI").style.display = "none";
+
+        if ((id === "errorUI" || id === "successUI") && message) {
+          if (id === "errorUI") {
+            document.getElementById("errorMessageContent").textContent = message;
+          }
+          if (id === "successUI") {
+            document.getElementById("successMessageContent").textContent = message;
+          }
+        }
+
+        document.getElementById(id).style.display = "block";
+      }
+
+      // PICKING WHICH SUB UI TO LOAD (IF THERE ARE TWO MODES) ----- //
+      function displayWhichSubUI(id) {
+        document.getElementById("clientRevenue").style.display = "none";
+        document.getElementById("employeeExpense").style.display = "none";
+        document.getElementById("regularExpense").style.display = "none";
+
+        document.getElementById(id).style.display = "flex";
+      }  
+
+      // HIGHLIGHTER OF CLICKED BUTTON ----- //
+      function buttonHighlighter(whichButton, buttonGroupName) {
+        const buttons = document.querySelectorAll(buttonGroupName);
+        buttons.forEach(button => {button.classList.remove("selected");});
+        whichButton.classList.add("selected");
+      }
+
+      // PULLING DROPDOWN VALUES ----- //
+      function getClientList() {
+        google.script.run.withSuccessHandler(function(clients) {
+          const dropdown = document.getElementById("whichClient");
+          clients.forEach(function(client) {
+            const option = document.createElement("option");
+            option.value = client[0];
+            option.textContent = client[0];
+            dropdown.appendChild(option);
+          })
+        }).getClients();
+      }
+
+      function getEmployeeList() {
+        google.script.run.withSuccessHandler(function(clients) {
+          const dropdown = document.getElementById("whichEmployee");
+          clients.forEach(function(client) {
+            const option = document.createElement("option");
+            option.value = client[0];
+            option.textContent = client[0];
+            dropdown.appendChild(option);
+          })
+        }).getClients();
+      }
+
+      function getRegEmployeeList() {
+        google.script.run.withSuccessHandler(function(employees) {
+          const dropdown = document.getElementById("regularEmployee");
+          employees.forEach(function(employee) {
+            const option = document.createElement("option");
+            option.value = employee[0];
+            option.textContent = employee[0];
+            dropdown.appendChild(option); 
+          });
+        }).getPersonnels("", "", "", "", "Regular");
+      }
+
+      // LOADING WHICH CURRENCY TO INCLUDE ----- //
+      function loadCurrencies() {
+        google.script.run.withSuccessHandler(function(primaryCurrency) {
+          const currencies = document.querySelectorAll(".pCurrency");
+            currencies.forEach(currency => {
+              currency.value = primaryCurrency;
+              currency.textContent = primaryCurrency;
+            })
+        }).getPrimaryCurrency();
+
+        google.script.run.withSuccessHandler(function(secondaryCurrency) {
+          const currencies = document.querySelectorAll(".sCurrency");
+            currencies.forEach(currency => {
+              currency.value = secondaryCurrency;
+              currency.textContent = secondaryCurrency;
+            })
+        }).getSecondaryCurrency();
+      }
+
+      // Saving Changes -------------------------------------------------------
+      function save() {
+        
+        if (mode === "Client") {
+          const client = document.getElementById("whichClient").value;
+          const newClientRateType = document.getElementById("newClientRateType").value;
+          const nCC = document.querySelector(".curencyButtonsClient button.selected");
+          const newClientAmount = Number(document.getElementById("newClientAmount").value);
+
+          if (!client || !newClientRateType || !nCC || !newClientAmount) {
+            displayWhichUI("errorUI", "Please complete the necessary details required for adjusting client revenue. This includes the client name, new rate type, and the rate details.");
+            return;
+          }
+
+          const newClientCurrency = nCC.value;
+          displayWhichUI("loadingUI");
+
+          google.script.run.withSuccessHandler(message => {displayWhichUI("successUI", message);}).withFailureHandler(error => {displayWhichUI("errorUI", error.message);}).changingClientRevenue(client, newClientRateType, newClientCurrency, newClientAmount);
+
+        } else if (mode === "Employee") {
+          const employee = document.getElementById("whichEmployee").value;
+          const newEmployeeRateType = document.getElementById("newEmployeeRateType").value;
+          const nEC = document.querySelector(".curencyButtonsEmployee button.selected");
+          const newEmployeeAmount = Number(document.getElementById("newEmployeeAmount").value);
+
+          if (!employee || !newEmployeeRateType || !nEC || !newEmployeeAmount) {
+            displayWhichUI("errorUI", "Please complete the necessary details required for adjusting employee expense. This includes the client name, new rate type, and the rate details.");
+            return;
+          }
+
+          const newEmployeeCurrency = nEC.value;
+          displayWhichUI("loadingUI");
+
+          google.script.run.withSuccessHandler(message => {displayWhichUI("successUI", message);}).withFailureHandler(error => {displayWhichUI("errorUI", error.message);}).changingEmployeeExpense(employee, newEmployeeRateType, newEmployeeCurrency, newEmployeeAmount);
+
+        } else if (mode === "Regular") {
+          const regEmployee = document.getElementById("regularEmployee").value;
+          const regEmployeeRateType = document.getElementById("regularEmployeeRateType").value;
+          const rEC = document.querySelector(".curencyButtonsRegular button.selected");
+          const regEmployeeAmount = Number(document.getElementById("regularEmployeeAmount").value);
+
+          if (!regEmployee || !regEmployeeRateType || !rEC || !regEmployeeAmount) {
+            displayWhichUI("errorUI", "Please complete the necessary details required for adjusting regular employee expense. This includes the employee name, new rate type, and the rate details.");
+            return;
+          }
+
+          const regEmployeeCurrency = rEC.value;
+          displayWhichUI("loadingUI");
+
+          google.script.run.withSuccessHandler(message => {displayWhichUI("successUI", message);}).withFailureHandler(error => {displayWhichUI("errorUI", error.message);}).changingRegEmpExpense(regEmployee, regEmployeeRateType, regEmployeeCurrency, regEmployeeAmount);
+
+        } else return;
+
+      }
+
+
+
+    </script>
+
+  </body>
+</html>
